@@ -5,7 +5,7 @@ description: 最常见 Divine 问题的修复方式，从 IDE 中找不到 MCP �
 
 请按问题出现的位置找到对应小节：IDE、MCP 服务器、黑盒引擎，
 还是自托管平台。如果这里都帮不上忙，请带上日志到
-[github.com/kline/divine/issues](https://github.com/kline/divine/issues) 开一个 issue。
+[github.com/kline6/ai-raunjianceshi/issues](https://github.com/kline6/ai-raunjianceshi/issues) 开一个 issue。
 
 ## MCP 服务器
 

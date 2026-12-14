@@ -39,7 +39,7 @@ describe("Test Runs screen", () => {
       http.get("*/api/v1/auth/me", () =>
         HttpResponse.json({
           id: "u_demo",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "张敏",
           memberships: [
             {

@@ -17,11 +17,9 @@ const tabs = [
   {
     id: "docker",
     label: "Docker Compose",
-    note: "完整平台：postgres、redis、minio、api、web、runner。镜像已预构建并放在 ghcr.io 上 —— make docker-up 直接拉取，无需本地构建。",
-    code: `git clone https://github.com/kline/divine && cd divine
-cp .env.example .env
-make docker-up
-open http://localhost:3000`,
+    note: "完整平台：postgres、redis、minio、api、web、runner。使用 Node.js 初始化私有配置，再从源码构建。",
+    code: `git clone https://github.com/kline6/ai-raunjianceshi && cd ai-raunjianceshi
+node scripts/init-local-env.mjs && docker compose --env-file .env -f infra/docker/docker-compose.yml --profile zero up -d --build`,
   },
   {
     id: "helm",
@@ -34,7 +32,7 @@ open http://localhost:3000`,
     id: "source",
     label: "从源码安装",
     note: "使用 pnpm workspaces 与 uv 的开发环境。",
-    code: `git clone https://github.com/kline/divine && cd divine
+    code: `git clone https://github.com/kline6/ai-raunjianceshi && cd ai-raunjianceshi
 make dev`,
   },
 ];

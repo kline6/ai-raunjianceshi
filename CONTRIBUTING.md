@@ -10,7 +10,7 @@ Divine 是一个 MCP 原生的可自托管测试平台：手动测试用例管�
 - [`docs/PRODUCT.md`](./docs/PRODUCT.md) —— 产品是干什么的，为谁而做
 - [`CLAUDE.md`](./CLAUDE.md) —— 完整的编码规则，对人和 AI 代理同样有约束力
 - [`SECURITY.md`](./SECURITY.md) · [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) · [`CLA.md`](./CLA.md)
-- [Issues](https://github.com/kline/divine/issues/new/choose) · [Discussions](https://github.com/kline/divine/discussions)
+- [Issues](https://github.com/kline6/ai-raunjianceshi/issues/new/choose) · [Discussions](https://github.com/kline6/ai-raunjianceshi/discussions)
 
 动手之前先读 ROADMAP。它决定顺序与范围；若它与其他任何文档冲突，以它为准 —— 并在同一个 PR 里更新那份文档。
 
@@ -55,8 +55,8 @@ CLA 让项目的许可方式保持灵活（见 [`CLA.md`](./CLA.md) § 4），�
 ### Docker 栈
 
 ```bash
-git clone https://github.com/kline/divine
-cd divine
+git clone https://github.com/kline6/ai-raunjianceshi
+cd ai-raunjianceshi
 
 # Services first: the last two steps of `make setup` migrate and seed the
 # database, so they fail against a Postgres that is not up yet.

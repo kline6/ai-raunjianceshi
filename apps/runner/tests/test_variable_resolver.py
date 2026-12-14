@@ -32,9 +32,9 @@ def test_resolver_hierarchy() -> None:
     resolver_case = VariableResolver(
         workspace_variables={"base_url": "https://default.com", "user": "ws-user"},
         suite_variables={"base_url": "https://staging.suite.com"},
-        dataset_row={"name": "Admin Row", "values": {"user": "2213858962@qq.com"}},
+        dataset_row={"name": "Admin Row", "values": {"user": "demo@example.com"}},
     )
-    assert resolver_case.get("user") == "2213858962@qq.com"
+    assert resolver_case.get("user") == "demo@example.com"
     assert resolver_case.get("base_url") == "https://staging.suite.com"
 
 

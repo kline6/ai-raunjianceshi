@@ -1631,7 +1631,7 @@ uv run python -m packages.db.seed
 
 创建名为 **示例零售** 的工作区，结构与之前相同：
 
-- 1 名所有者（`2213858962@qq.com`）、2 名成员（`zhaolei@`、`sunhao@`）
+- 1 名所有者（`demo@example.com`）、2 名成员（`zhaolei@`、`sunhao@`）
 - 1 个项目 **E-commerce Web**
 - 4 个测试集、18 个测试用例，混合了所有 `CaseSource` 取值（含 `RECORDER`、`HEURISTIC_CRAWL`）
 - 5 次执行（混合 `PASS/FAIL/ERROR`，全部 `tier_at_runtime=ZERO`）

@@ -15,7 +15,7 @@ function meHandler(isSuperuser: boolean) {
   return http.get("*/api/v1/auth/me", () =>
     HttpResponse.json({
       id: "u_admin",
-      email: "2213858962@qq.com",
+      email: "demo@example.com",
       name: "Admin",
       avatar_url: null,
       must_change_password: false,

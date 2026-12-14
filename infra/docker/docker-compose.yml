@@ -9,6 +9,10 @@ x-divine-env: &divine-env
   DIVINE_S3_BUCKET: ${DIVINE_S3_BUCKET:-divine}
   DIVINE_S3_ACCESS_KEY: ${DIVINE_S3_ACCESS_KEY:-minioadmin}
   DIVINE_S3_SECRET_KEY: ${DIVINE_S3_SECRET_KEY:-minioadmin}
+  DIVINE_LLM_GOOGLE_OAUTH_CLIENT_ID: ${DIVINE_LLM_GOOGLE_OAUTH_CLIENT_ID:-}
+  DIVINE_LLM_GOOGLE_OAUTH_CLIENT_SECRET: ${DIVINE_LLM_GOOGLE_OAUTH_CLIENT_SECRET:-}
+  DIVINE_LLM_ANTIGRAVITY_OAUTH_CLIENT_ID: ${DIVINE_LLM_ANTIGRAVITY_OAUTH_CLIENT_ID:-}
+  DIVINE_LLM_ANTIGRAVITY_OAUTH_CLIENT_SECRET: ${DIVINE_LLM_ANTIGRAVITY_OAUTH_CLIENT_SECRET:-}
   DIVINE_LLM_PROVIDER: ${DIVINE_LLM_PROVIDER:-}
   DIVINE_ENCRYPTION_KEY: ${DIVINE_ENCRYPTION_KEY}
   DIVINE_AUTH_SECRET: ${DIVINE_AUTH_SECRET}
@@ -28,7 +32,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-divine}
       POSTGRES_DB: divine
     ports:
-      - "5432:5432"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -43,7 +47,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:6379:6379"
     volumes:
       - redisdata:/data
     healthcheck:
@@ -61,8 +65,8 @@ services:
       MINIO_ROOT_USER: ${DIVINE_S3_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${DIVINE_S3_SECRET_KEY:-minioadmin}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:9000:9000"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:9001:9001"
     volumes:
       - miniodata:/data
     healthcheck:
@@ -120,7 +124,7 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "4000:4000"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:4000:4000"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:4000/health"]
       interval: 15s
@@ -153,7 +157,7 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "3000:80"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:3000:80"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost/healthz"]
       interval: 30s
@@ -168,7 +172,7 @@ services:
     profiles: ["demo"]
     restart: unless-stopped
     ports:
-      - "8089:8089"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:8089:8089"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8089/health')"]
       interval: 5s
@@ -209,7 +213,7 @@ services:
     profiles: ["local", "local-smoke"]
     restart: unless-stopped
     ports:
-      - "11434:11434"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:11434:11434"
     volumes:
       - ollamadata:/root/.ollama
     healthcheck:
@@ -245,7 +249,7 @@ services:
     profiles: ["e2e"]
     restart: "no"
     ports:
-      - "8090:80"
+      - "${DIVINE_BIND_HOST:-127.0.0.1}:8090:80"
     volumes:
       - ../../tests/e2e/fixtures/test-page:/usr/share/nginx/html:ro
     healthcheck:

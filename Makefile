@@ -151,7 +151,7 @@ demo: ## Boot full stack + Brewly demo app + seeded runnable suite
 	docker compose --env-file .env -f infra/docker/docker-compose.yml --profile demo up -d --build
 	@echo ""
 	@echo "  Divine demo ready:"
-	@echo "  Web       http://localhost:3000  (2213858962@qq.com / demo1234)"
+	@echo "  Web       http://localhost:3000  (demo@example.com / demo1234)"
 	@echo "  Brewly    http://localhost:8089"
 	@echo ""
 	@echo "  Open Test Cases -> 'Brewly — generated from PRD.md' -> Run."

@@ -25,7 +25,7 @@ async def _defect(session: AsyncSession, ws: Workspace) -> Defect:
         workspace_id=ws.id,
         title="Bug",
         severity=Severity.HIGH,
-        created_by="2213858962@qq.com",
+        created_by="demo@example.com",
     )
     session.add(defect)
     await session.flush()
@@ -49,7 +49,7 @@ async def test_defect_severity_required(session: AsyncSession) -> None:
         public_id=f"D-{new_id()}",
         workspace_id=ws.id,
         title="Bug",
-        created_by="2213858962@qq.com",
+        created_by="demo@example.com",
     )  # 省略 severity
     session.add(defect)
     with pytest.raises(IntegrityError):

@@ -9,7 +9,7 @@ Divine API 是一个 FastAPI 应用。所有 REST 端点都在 `/api/v1` 前缀�
 - 交互式文档（Swagger UI）：`/docs`
 - OpenAPI 3 schema：`GET /openapi.json`
 
-官方的 [Python SDK](https://github.com/kline/divine/tree/main/sdk/python) 与 [TypeScript SDK](https://github.com/kline/divine/tree/main/sdk/typescript) 都跟随这份 schema。
+官方的 [Python SDK](https://github.com/kline6/ai-raunjianceshi/tree/main/sdk/python) 与 [TypeScript SDK](https://github.com/kline6/ai-raunjianceshi/tree/main/sdk/typescript) 都跟随这份 schema。
 
 ## 鉴权
 

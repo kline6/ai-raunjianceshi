@@ -101,7 +101,7 @@ npm run dev   # your app on http://localhost:3000
 ### 1. 启动它
 
 ```bash
-git clone https://github.com/kline/divine && cd divine
+git clone https://github.com/kline6/ai-raunjianceshi && cd ai-raunjianceshi
 cp .env.example .env    # set secrets + super-admin, see the install guide
 make docker-up
 ```

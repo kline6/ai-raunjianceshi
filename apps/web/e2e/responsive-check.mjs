@@ -6,7 +6,7 @@
 import { chromium } from "@playwright/test";
 
 const WEB = process.env.WEB_URL ?? "http://localhost:3000";
-const EMAIL = "2213858962@qq.com";
+const EMAIL = "demo@example.com";
 const PASSWORD = "demo1234";
 
 const VIEWPORTS = [

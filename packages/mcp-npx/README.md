@@ -2,7 +2,7 @@
 
 [![M8ven Live Monitored](https://m8ven.ai/badge/mcp/kline-divine-1du7t4)](https://m8ven.ai/mcp/kline-divine-1du7t4)
 
-一条命令运行 [Divine](https://github.com/kline/divine) MCP 服务器：
+一条命令运行 [Divine](https://github.com/kline6/ai-raunjianceshi) MCP 服务器：
 
 ```bash
 npx -y @kline/divine-mcp
@@ -118,8 +118,8 @@ npx -y @kline/divine-mcp doctor                       # inspect every client's c
 | 黑盒（无仓库） | `bootstrap_project`（浏览器设置向导）、`blackbox_discover_app`、`blackbox_generate_playwright_tests`、`blackbox_run_playwright_tests`、`blackbox_summarize_findings`, … | 一个 URL + 凭证 |
 | PRD 驱动 | 带 `prd_file`（markdown）的 `blackbox_generate_playwright_tests` | 一份 PRD + 一个工作区 LLM |
 
-完整工具参考：[docs/MCP_PLUGINS.md](https://github.com/kline/divine/blob/main/docs/MCP_PLUGINS.md)
-以及 [docs/BLACKBOX_UI_TESTING.md](https://github.com/kline/divine/blob/main/docs/BLACKBOX_UI_TESTING.md)。
+完整工具参考：[docs/MCP_PLUGINS.md](https://github.com/kline6/ai-raunjianceshi/blob/main/docs/MCP_PLUGINS.md)
+以及 [docs/BLACKBOX_UI_TESTING.md](https://github.com/kline6/ai-raunjianceshi/blob/main/docs/BLACKBOX_UI_TESTING.md)。
 
 ## CLI
 

@@ -12,8 +12,8 @@ const modes = [
   {
     name: "Docker Compose",
     who: "自己有一台服务器的团队",
-    body: "整个平台：Postgres、Redis、MinIO、API、Web 看板和执行器。镜像从 ghcr.io 拉取。你的数据不会离开自己的基础设施。",
-    code: "git clone https://github.com/kline/divine && cd divine\ncp .env.example .env && make docker-up",
+    body: "整个平台：Postgres、Redis、MinIO、API、Web 看板和执行器。从当前仓库构建应用镜像，默认仅供本机访问。",
+    code: "git clone https://github.com/kline6/ai-raunjianceshi && cd ai-raunjianceshi\nnode scripts/init-local-env.mjs && docker compose --env-file .env -f infra/docker/docker-compose.yml --profile zero up -d --build",
     link: "/docs/install/docker/",
     linkLabel: "Docker 指南",
   },

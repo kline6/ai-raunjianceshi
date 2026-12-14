@@ -20,7 +20,7 @@ pnpm workspace 管理。
 克隆并启动支撑服务：
 
 ```bash
-git clone https://github.com/kline/divine && cd divine
+git clone https://github.com/kline6/ai-raunjianceshi && cd ai-raunjianceshi
 docker compose -f infra/docker/docker-compose.yml up -d postgres redis minio
 ```
 
@@ -79,7 +79,7 @@ make demo
 这会构建并启动整套服务以及 **Brewly**——一个小型咖啡店演示
 应用——并基于 Brewly 的 PRD 生成的测试集填充数据：
 
-- Web UI：<http://localhost:3000>，用 `2213858962@qq.com` / `demo1234` 登录
+- Web UI：<http://localhost:3000>，用 `demo@example.com` / `demo1234` 登录
 - Brewly 应用：<http://localhost:8089>
 
 配置并校验工作区 LLM，然后打开 **Test Cases**，选择

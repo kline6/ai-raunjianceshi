@@ -34,7 +34,7 @@ ingress controller 或负载均衡器把 `web` Service 暴露出去。
 chart 从仓库检出安装：
 
 ```bash
-git clone https://github.com/kline/divine && cd divine
+git clone https://github.com/kline6/ai-raunjianceshi && cd ai-raunjianceshi
 
 helm install divine infra/helm/divine \
   --namespace divine --create-namespace \

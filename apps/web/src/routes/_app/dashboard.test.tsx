@@ -32,7 +32,7 @@ vi.mock("recharts", () => {
 
 const ME = {
   id: "u_demo",
-  email: "2213858962@qq.com",
+  email: "demo@example.com",
   name: "张敏 Demo",
   avatar_url: null,
   memberships: [],

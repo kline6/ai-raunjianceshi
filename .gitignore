@@ -115,3 +115,12 @@ apps/web/.forgeguard/
 .agents/mcp_config.json
 /fixtures/
 .hermes/
+
+# Private deployment settings and key containers
+/.env.*
+!/.env.example
+!/.env.*.example
+*.p12
+*.pfx
+*.private.key
+/.qa-*/

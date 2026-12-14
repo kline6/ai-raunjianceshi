@@ -172,7 +172,7 @@ async def test_test_case_dataset_schema_and_rows(db_session: AsyncSession) -> No
             "is_default": True,
             "enabled": True,
             "values": {
-                "username": "2213858962@qq.com",
+                "username": "demo@example.com",
                 "password": "{{admin_password}}",
                 "role": "Administrator",
             },
@@ -183,7 +183,7 @@ async def test_test_case_dataset_schema_and_rows(db_session: AsyncSession) -> No
             "is_default": False,
             "enabled": True,
             "values": {
-                "username": "2213858962@qq.com",
+                "username": "demo@example.com",
                 "password": "{{staff_password}}",
                 "role": "Staff",
             },

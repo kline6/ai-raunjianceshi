@@ -16,10 +16,10 @@ export default defineConfig({
       },
       favicon: "/favicon.svg",
       social: [
-        { icon: "github", label: "GitHub", href: "https://github.com/kline/divine" },
+        { icon: "github", label: "GitHub", href: "https://github.com/kline6/ai-raunjianceshi" },
       ],
       editLink: {
-        baseUrl: "https://github.com/kline/divine/edit/main/docs-site/",
+        baseUrl: "https://github.com/kline6/ai-raunjianceshi/edit/main/docs-site/",
       },
       components: {
         // 在原生页脚下追加 "powered by Kline" 品牌背书。

@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kline/divine"
+    "url": "https://github.com/kline6/ai-raunjianceshi"
   },
   "bin": {
     "divine": "bin/divine.js"

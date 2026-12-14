@@ -7,10 +7,9 @@ appVersion: "0.1.0"
 kubeVersion: ">=1.27.0-0"
 home: https://divine.dev
 sources:
-  - https://github.com/kline/divine
+  - https://github.com/kline6/ai-raunjianceshi
 maintainers:
   - name: Divine Maintainers
-    email: 2213858962@qq.com
 keywords:
   - testing
   - tcm

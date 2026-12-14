@@ -42,7 +42,7 @@ The whole Divine workspace shares one version. Every release publishes the
 launcher (\`@kline/divine\`), the MCP server (\`@kline/divine-mcp\`), both
 SDKs and the CLI together on one \`vX.Y.Z\` tag.
 
-Current: **${version}** · [releases](https://github.com/kline/divine/releases)
+Current: **${version}** · [releases](https://github.com/kline6/ai-raunjianceshi/releases)
 
 ${changelog}
 

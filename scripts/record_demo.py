@@ -20,7 +20,7 @@ from pathlib import Path
 from playwright.async_api import Page, async_playwright
 
 WEB = "http://localhost:3000"
-EMAIL, PASSWORD = "2213858962@qq.com", "demo1234"
+EMAIL, PASSWORD = "demo@example.com", "demo1234"
 
 TITLE_CARD = """
 <!doctype html><html><head><style>

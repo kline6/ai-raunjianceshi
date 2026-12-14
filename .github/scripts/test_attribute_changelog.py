@@ -10,7 +10,7 @@ AUTHORS = {
     "ccc": ("divine", "Divine", "mulham@example.com"),
     "ddd": (None, "Anon Person", "anon@example.com"),
     "eee": ("ekacahya21", "Eka Cahya", "eka@example.com"),
-    "fff": (None, "Divine", "2213858962@qq.com"),
+    "fff": (None, "Divine", "205808549+kline6@users.noreply.github.com"),
 }
 
 ROOT = """# Changelog

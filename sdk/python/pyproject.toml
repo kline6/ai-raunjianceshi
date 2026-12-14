@@ -11,7 +11,7 @@ dependencies = ["httpx>=0.27"]
 
 [project.urls]
 Homepage = "https://divine.dev"
-Source = "https://github.com/kline/divine"
+Source = "https://github.com/kline6/ai-raunjianceshi"
 
 [build-system]
 requires = ["hatchling"]

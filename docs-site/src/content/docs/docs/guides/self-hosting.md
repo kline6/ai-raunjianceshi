@@ -38,8 +38,8 @@ Divine 仍处于 v1.0 之前（Apache-2.0）。次要版本之间会有破坏性
 ## 启动整套服务
 
 ```bash
-git clone https://github.com/kline/divine
-cd divine
+git clone https://github.com/kline6/ai-raunjianceshi
+cd ai-raunjianceshi
 cp .env.example .env
 # edit .env before starting (see below)
 make docker-up

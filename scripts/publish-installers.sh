@@ -4,7 +4,7 @@
 #
 # Usage: scripts/publish-installers.sh <name> <bundle-name> <base-url>
 #   e.g. scripts/publish-installers.sh divine divine-launcher \
-#          https://github.com/kline/divine/releases/download/launcher-v0.6.7
+#          https://github.com/kline6/ai-raunjianceshi/releases/download/launcher-v0.6.7
 #
 # Reads dist/<bundle-name>-<version>.tar.gz.sha256 written by
 # build-dist-bundle.sh. Set DRY_RUN=1 to render and validate without cloning or

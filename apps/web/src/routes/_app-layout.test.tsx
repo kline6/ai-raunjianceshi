@@ -112,7 +112,7 @@ describe("<_app> layout shell", () => {
       http.get("*/api/v1/auth/me", () =>
         HttpResponse.json({
           id: "u_demo",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "Demo",
           avatar_url: null,
           memberships: [],

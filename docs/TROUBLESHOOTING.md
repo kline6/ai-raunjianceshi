@@ -87,4 +87,4 @@ MCP 客户端永远不需要 S3 凭据。
 Postgres/Redis 服务；本地也请照此处理。
 
 仍然卡住？带上日志提一个 issue：
-<https://github.com/kline/divine/issues>
+<https://github.com/kline6/ai-raunjianceshi/issues>

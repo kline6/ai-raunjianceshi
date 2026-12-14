@@ -7,14 +7,14 @@
   "description": "Divine MCP server for IDE agents (Claude Code, Cursor, Codex) — generate, run, and publish QA tests from your editor. Includes blackbox DOM testing for any web app: no repo access required, just a URL and test credentials.",
   "license": "Apache-2.0",
   "author": "Divine contributors",
-  "homepage": "https://github.com/kline/divine#readme",
+  "homepage": "https://github.com/kline6/ai-raunjianceshi#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kline/divine.git",
+    "url": "git+https://github.com/kline6/ai-raunjianceshi.git",
     "directory": "packages/mcp-npx"
   },
   "bugs": {
-    "url": "https://github.com/kline/divine/issues"
+    "url": "https://github.com/kline6/ai-raunjianceshi/issues"
   },
   "keywords": [
     "mcp",

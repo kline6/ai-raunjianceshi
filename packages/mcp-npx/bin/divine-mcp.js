@@ -56,7 +56,7 @@ function printHelp() {
       "               --api-key, --print, --dry-run, --force",
       "",
       "Requires Python >= 3.11 on PATH (override with DIVINE_PYTHON).",
-      "Docs: https://github.com/kline/divine/blob/main/docs/MCP_PLUGINS.md",
+      "Docs: https://github.com/kline6/ai-raunjianceshi/blob/main/docs/MCP_PLUGINS.md",
       "",
     ].join("\n"),
   );

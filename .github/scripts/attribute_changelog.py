@@ -24,12 +24,8 @@ import re
 import subprocess
 import sys
 
-MAINTAINERS = {"divine", "divine"}
-MAINTAINER_EMAILS = {
-    "2213858962@qq.com",
-    "2213858962@qq.com",
-    "2213858962@qq.com",
-}
+MAINTAINERS = {"divine", "kline6"}
+MAINTAINER_EMAILS = {"205808549+kline6@users.noreply.github.com"}
 
 _PREVTAG_RE = re.compile(r"/compare/(.+?)\.\.\.")
 _BULLET_RE = re.compile(r"^(\* (?:\*\*[^:*]+:\*\* )?)(.*?)( \(\[[0-9a-f]+\]\([^)]*\)\))(.*)$")
@@ -56,7 +52,7 @@ def gh_author(sha):
     One gh api call per bullet, cached by sha. A release is a handful of
     commits; batch via the GraphQL API if that ever stops being true.
     """
-    repo = os.environ.get("GITHUB_REPOSITORY", "kline/divine")
+    repo = os.environ.get("GITHUB_REPOSITORY", "kline6/ai-raunjianceshi")
     env = dict(os.environ)
     token = env.get("GH_TOKEN") or env.get("GITHUB_TOKEN")
     if token:

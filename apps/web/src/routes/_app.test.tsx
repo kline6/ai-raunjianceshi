@@ -80,7 +80,7 @@ describe("<_app> route guard", () => {
       http.get("*/api/v1/auth/me", () =>
         HttpResponse.json({
           id: "u_demo",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "Demo",
           avatar_url: null,
           memberships: [],
@@ -115,7 +115,7 @@ describe("<_app> route guard", () => {
       http.get("*/api/v1/auth/me", () =>
         HttpResponse.json({
           id: "u_demo",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "Demo",
           avatar_url: null,
           memberships: [],
@@ -150,7 +150,7 @@ describe("<_app> route guard", () => {
       http.get("*/api/v1/auth/me", () =>
         HttpResponse.json({
           id: "u_reset",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "Reset User",
           avatar_url: null,
           must_change_password: true,
@@ -173,7 +173,7 @@ describe("<_app> route guard", () => {
       http.get("*/api/v1/auth/me", () =>
         HttpResponse.json({
           id: "u_reset",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "Reset User",
           avatar_url: null,
           must_change_password: true,
@@ -208,7 +208,7 @@ describe("<index> redirect", () => {
       http.get("*/api/v1/auth/me", () =>
         HttpResponse.json({
           id: "u_demo",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: null,
           avatar_url: null,
           memberships: [],
@@ -256,7 +256,7 @@ describe("<_app> workspace fallback and real-time events", () => {
         if (callCount === 1) {
           return HttpResponse.json({
             id: "u_demo",
-            email: "2213858962@qq.com",
+            email: "demo@example.com",
             name: "Demo",
             avatar_url: null,
             memberships: [
@@ -267,7 +267,7 @@ describe("<_app> workspace fallback and real-time events", () => {
         }
         return HttpResponse.json({
           id: "u_demo",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "Demo",
           avatar_url: null,
           memberships: [
@@ -308,7 +308,7 @@ describe("<_app> workspace fallback and real-time events", () => {
         if (callCount === 1) {
           return HttpResponse.json({
             id: "u_demo",
-            email: "2213858962@qq.com",
+            email: "demo@example.com",
             name: "Demo",
             avatar_url: null,
             memberships: [
@@ -318,7 +318,7 @@ describe("<_app> workspace fallback and real-time events", () => {
         }
         return HttpResponse.json({
           id: "u_demo",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "Demo",
           avatar_url: null,
           memberships: [],
@@ -352,7 +352,7 @@ describe("<_app> workspace fallback and real-time events", () => {
         if (callCount === 1) {
           return HttpResponse.json({
             id: "u_demo",
-            email: "2213858962@qq.com",
+            email: "demo@example.com",
             name: "Demo",
             avatar_url: null,
             memberships: [
@@ -363,7 +363,7 @@ describe("<_app> workspace fallback and real-time events", () => {
         }
         return HttpResponse.json({
           id: "u_demo",
-          email: "2213858962@qq.com",
+          email: "demo@example.com",
           name: "Demo",
           avatar_url: null,
           memberships: [

@@ -83,7 +83,7 @@ describe("M1d-33: run cancel/re-run rewire", () => {
     restoreWs = installMockWs().restore;
     server.use(
       http.get("*/api/v1/auth/me", () =>
-        HttpResponse.json({ id: "u_demo", email: "2213858962@qq.com", name: "张敏", memberships: [{ workspace_id: "ws_1", role: "OWNER", workspace: { id: "ws_1", slug: "demo", name: "Demo" } }] }),
+        HttpResponse.json({ id: "u_demo", email: "demo@example.com", name: "张敏", memberships: [{ workspace_id: "ws_1", role: "OWNER", workspace: { id: "ws_1", slug: "demo", name: "Demo" } }] }),
       ),
     );
     vi.stubGlobal("location", {

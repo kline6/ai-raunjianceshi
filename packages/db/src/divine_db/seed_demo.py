@@ -51,7 +51,7 @@ WORKSPACE_SLUG: Final = "demo"
 WORKSPACE_NAME: Final = "Demo"
 PROJECT_SLUG: Final = "brewly"
 PROJECT_NAME: Final = "Brewly"
-DEMO_EMAIL: Final = "2213858962@qq.com"
+DEMO_EMAIL: Final = "demo@example.com"
 DEMO_NAME: Final = "Demo"
 DEMO_PASSWORD: Final = "demo1234"
 

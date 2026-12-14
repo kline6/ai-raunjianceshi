@@ -216,16 +216,16 @@ def test_selenium_ddt_parametrize() -> None:
     case = _case(name="Role Matrix Login", public_id="TC-DDT-1")
     case.dataset_schema = ["username", "role"]
     case.dataset_rows = [
-        {"username": "2213858962@qq.com", "role": "admin", "__enabled": True},
-        {"username": "2213858962@qq.com", "role": "staff", "__enabled": True},
+        {"username": "demo@example.com", "role": "admin", "__enabled": True},
+        {"username": "demo@example.com", "role": "staff", "__enabled": True},
     ]
     steps = [_step(0, "Login as role", code="driver.find_element(By.ID, 'u').send_keys(username)")]
     row = generate_export(case, steps, "selenium")
     text = row.exported_code_text
 
     assert '@pytest.mark.parametrize("username, role"' in text
-    assert "('2213858962@qq.com', 'admin')" in text
-    assert "('2213858962@qq.com', 'staff')" in text
+    assert "('demo@example.com', 'admin')" in text
+    assert "('demo@example.com', 'staff')" in text
     assert "def test_role_matrix_login(username, role):" in text
     assert "driver.find_element(By.ID, 'u').send_keys(username)" in text
 

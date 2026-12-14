@@ -35,7 +35,7 @@ from divine_db.seed import PROJECT_SLUG, WORKSPACE_SLUG, Seeder
 if TYPE_CHECKING:
     from api_harness import ApiDb
 
-# 由播种者实际撰写的邮件（任务9）。计划规格说明为``2213858962@qq.com``
+# 由播种者实际撰写的邮件（任务9）。计划规格说明为``demo@example.com``
 # 但实现的播种使用了示例本地域名。
 _MAYA_EMAIL = "zhangmin@example-retail.local"
 
