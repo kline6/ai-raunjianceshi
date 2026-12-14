@@ -1,0 +1,49 @@
+---
+// Starlight `Footer` 覆盖组件：保留原生页脚（上一页/下一页、编辑链接、
+// 最后更新时间），在其后追加母品牌背书，让每个文档页都带上它 —— 而不只是落地页。
+import Default from "@astrojs/starlight/components/Footer.astro";
+---
+
+<Default><slot /></Default>
+
+<a class="kline-endorse" href="https://kline.dev" target="_blank" rel="noopener noreferrer">
+  <img src="/assets/brand/kline-logo-mark.png" alt="" aria-hidden="true" width="24" height="24" />
+  <span>
+    <small>技术支持</small>
+    <strong>Kline</strong>
+  </span>
+</a>
+
+<style>
+  .kline-endorse {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    width: 100%;
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+  }
+  .kline-endorse:hover {
+    color: var(--sl-color-white);
+  }
+  .kline-endorse img {
+    object-fit: contain;
+  }
+  .kline-endorse span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .kline-endorse small {
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .kline-endorse strong {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+</style>

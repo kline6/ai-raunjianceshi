@@ -1,0 +1,297 @@
+"""插件 SDK 的单元测试（M8-3）。
+
+纯逻辑 —— 不碰 DB、不碰 LLM、不碰网络。覆盖：
+  * AgentPluginSpec 校验（正常 + 错误用例）
+  * YAML 往返
+  * PluginRegistry 的 register / get / list_all / unregister / clear
+  * 用 mock 入口点组测 discover_plugins
+  * 示例 agent（SecurityAgent、A11yAgent）的 spec 合法
+"""
+
+from __future__ import annotations
+
+from typing import Any
+from unittest.mock import MagicMock, patch
+
+import pytest
+import yaml
+from divine_agent.plugin_sdk.base import AgentPluginBase, AgentPluginSpec
+from divine_agent.plugin_sdk.loader import ENTRY_POINT_GROUP, discover_plugins
+from divine_agent.plugin_sdk.registry import PluginRegistry
+
+# ---------------------------------------------------------------------------
+# AgentPluginSpec 校验
+# ---------------------------------------------------------------------------
+
+
+def test_spec_valid_minimal() -> None:
+    spec = AgentPluginSpec(
+        name="my-agent",
+        version="1.0.0",
+        display_name="My Agent",
+        description="Does stuff.",
+        system_prompt="You are helpful.",
+    )
+    assert spec.name == "my-agent"
+    assert spec.tool_whitelist == []
+    assert spec.model_preference is None
+
+
+def test_spec_invalid_name_spaces() -> None:
+    with pytest.raises(Exception, match="kebab-case"):
+        AgentPluginSpec(
+            name="My Agent",
+            version="1.0.0",
+            display_name="x",
+            description="x",
+            system_prompt="x",
+        )
+
+
+def test_spec_invalid_name_uppercase() -> None:
+    with pytest.raises(Exception, match="kebab-case"):
+        AgentPluginSpec(
+            name="MyAgent",
+            version="1.0.0",
+            display_name="x",
+            description="x",
+            system_prompt="x",
+        )
+
+
+def test_spec_system_prompt_max_length() -> None:
+    with pytest.raises(ValueError):
+        AgentPluginSpec(
+            name="my-agent",
+            version="1.0.0",
+            display_name="x",
+            description="x",
+            system_prompt="x" * 4001,
+        )
+
+
+def test_spec_yaml_round_trip() -> None:
+    spec = AgentPluginSpec(
+        name="round-trip",
+        version="1.2.3",
+        display_name="RT Agent",
+        description="Tests YAML.",
+        system_prompt="You round-trip.",
+        tool_whitelist=["api_http_mcp.call"],
+        author="test",
+    )
+    dumped = yaml.safe_dump(spec.model_dump())
+    loaded_data = yaml.safe_load(dumped)
+    rehydrated = AgentPluginSpec.model_validate(loaded_data)
+    assert rehydrated == spec
+
+
+# ---------------------------------------------------------------------------
+# PluginRegistry
+# ---------------------------------------------------------------------------
+
+
+class _DummyAgent(AgentPluginBase):
+    spec = AgentPluginSpec(
+        name="dummy-agent",
+        version="1.0.0",
+        display_name="Dummy",
+        description="Test plugin.",
+        system_prompt="You are a dummy.",
+    )
+
+    async def build_context(self, test_case_id: str, step_index: int) -> dict[str, object]:
+        return {}
+
+
+class _AnotherAgent(AgentPluginBase):
+    spec = AgentPluginSpec(
+        name="another-agent",
+        version="0.5.0",
+        display_name="Another",
+        description="Another test plugin.",
+        system_prompt="You are another.",
+    )
+
+    async def build_context(self, test_case_id: str, step_index: int) -> dict[str, object]:
+        return {"source": "another"}
+
+
+def _fresh_registry() -> PluginRegistry:
+    r = PluginRegistry()
+    return r
+
+
+def test_registry_register_and_get() -> None:
+    reg = _fresh_registry()
+    reg.register(_DummyAgent)
+    cls = reg.get("dummy-agent")
+    assert cls is _DummyAgent
+
+
+def test_registry_get_missing_returns_none() -> None:
+    reg = _fresh_registry()
+    assert reg.get("nonexistent") is None
+
+
+def test_registry_list_all_sorted() -> None:
+    reg = _fresh_registry()
+    reg.register(_DummyAgent)
+    reg.register(_AnotherAgent)
+    specs = reg.list_all()
+    assert [s.name for s in specs] == ["another-agent", "dummy-agent"]
+
+
+def test_registry_duplicate_overwrites_with_warning(caplog: Any) -> None:
+    import logging
+
+    reg = _fresh_registry()
+    reg.register(_DummyAgent)
+
+    class _DummyV2(AgentPluginBase):
+        spec = AgentPluginSpec(
+            name="dummy-agent",
+            version="2.0.0",
+            display_name="Dummy v2",
+            description="Replaced.",
+            system_prompt="v2",
+        )
+
+        async def build_context(self, test_case_id: str, step_index: int) -> dict[str, object]:
+            return {}
+
+    with caplog.at_level(logging.WARNING, logger="divine_agent.plugin_sdk.registry"):
+        reg.register(_DummyV2)
+
+    assert reg.get("dummy-agent") is _DummyV2
+    assert "replacing existing plugin" in caplog.text.lower()
+
+
+def test_registry_no_spec_raises_type_error() -> None:
+    class _NoSpec(AgentPluginBase):
+        async def build_context(self, test_case_id: str, step_index: int) -> dict[str, object]:
+            return {}
+
+    reg = _fresh_registry()
+    with pytest.raises(TypeError, match="spec"):
+        reg.register(_NoSpec)
+
+
+def test_registry_unregister() -> None:
+    reg = _fresh_registry()
+    reg.register(_DummyAgent)
+    assert reg.unregister("dummy-agent") is True
+    assert reg.get("dummy-agent") is None
+    assert reg.unregister("dummy-agent") is False
+
+
+def test_registry_len_and_contains() -> None:
+    reg = _fresh_registry()
+    reg.register(_DummyAgent)
+    reg.register(_AnotherAgent)
+    assert len(reg) == 2
+    assert "dummy-agent" in reg
+    assert "missing" not in reg
+
+
+def test_registry_clear() -> None:
+    reg = _fresh_registry()
+    reg.register(_DummyAgent)
+    reg.clear()
+    assert len(reg) == 0
+
+
+# ---------------------------------------------------------------------------
+# discover_plugins（mock 入口点）
+# ---------------------------------------------------------------------------
+
+
+def test_discover_plugins_happy_path() -> None:
+    mock_ep = MagicMock()
+    mock_ep.name = "dummy-agent"
+    mock_ep.value = "security_agent:SecurityAgent"
+    mock_ep.load.return_value = _DummyAgent
+
+    with patch(
+        "divine_agent.plugin_sdk.loader.entry_points",
+        return_value=[mock_ep],
+    ):
+        found = discover_plugins()
+
+    assert _DummyAgent in found
+
+
+def test_discover_plugins_skips_non_subclass() -> None:
+    mock_ep = MagicMock()
+    mock_ep.name = "bad"
+    mock_ep.value = "something:Bad"
+    mock_ep.load.return_value = str  # 不是 AgentPluginBase 的子类
+
+    with patch("divine_agent.plugin_sdk.loader.entry_points", return_value=[mock_ep]):
+        found = discover_plugins()
+
+    assert found == []
+
+
+def test_discover_plugins_skips_load_error() -> None:
+    mock_ep = MagicMock()
+    mock_ep.name = "broken"
+    mock_ep.value = "nonexistent.module:Cls"
+    mock_ep.load.side_effect = ImportError("no module")
+
+    with patch("divine_agent.plugin_sdk.loader.entry_points", return_value=[mock_ep]):
+        found = discover_plugins()
+
+    assert found == []
+
+
+def test_discover_plugins_empty_group() -> None:
+    with patch("divine_agent.plugin_sdk.loader.entry_points", return_value=[]):
+        found = discover_plugins()
+    assert found == []
+
+
+def test_entry_point_group_constant() -> None:
+    assert ENTRY_POINT_GROUP == "divine.plugins"
+
+
+# ---------------------------------------------------------------------------
+# 示例 agent
+# ---------------------------------------------------------------------------
+
+
+def test_security_agent_spec() -> None:
+    from security_agent import SecurityAgent
+
+    assert SecurityAgent.spec.name == "security-agent"
+    assert "api_http_mcp.call" in SecurityAgent.spec.tool_whitelist
+    assert SecurityAgent.spec.model_preference == "claude-sonnet-4-6"
+
+
+def test_a11y_agent_spec() -> None:
+    from a11y_agent import A11yAgent
+
+    assert A11yAgent.spec.name == "a11y-agent"
+    assert "playwright_mcp.navigate" in A11yAgent.spec.tool_whitelist
+    assert A11yAgent.spec.model_preference == "claude-haiku-4-5-20251001"
+
+
+@pytest.mark.asyncio
+async def test_security_agent_build_context() -> None:
+    from security_agent import SecurityAgent
+
+    agent = SecurityAgent()
+    ctx = await agent.build_context("case-123", 2)
+    assert ctx["agent_role"] == "security-tester"
+    assert ctx["test_case_id"] == "case-123"
+    assert ctx["step_index"] == 2
+
+
+@pytest.mark.asyncio
+async def test_a11y_agent_build_context() -> None:
+    from a11y_agent import A11yAgent
+
+    agent = A11yAgent()
+    ctx = await agent.build_context("case-456", 0)
+    assert ctx["agent_role"] == "a11y-tester"
+    assert ctx["wcag_version"] == "2.2"

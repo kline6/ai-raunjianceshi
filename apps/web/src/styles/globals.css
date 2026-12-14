@@ -1,0 +1,401 @@
+@import "tailwindcss";
+
+/* 主题由站内开关决定，dark: 不能跟着系统配色独自切换。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 同一套令牌同时服务 Tailwind、原生控件和图表的 CSS 变量引用。 */
+@theme static {
+  --color-bg-base: #f0f3fd;
+  --color-surface: #fbfcfe;
+  --color-bg-elev-1: #ffffff;
+  --color-bg-elev-2: #f6f7fe;
+  --color-bg-elev-3: #e9edfc;
+  --color-bg-hover: #e9edfd;
+  --color-bg-code: #f3f5fc;
+  --color-overlay: rgb(8 15 54 / 32%);
+
+  --color-border-subtle: #e5e8f8;
+  --color-border: #d4daf4;
+  --color-border-strong: #aeb9e2;
+  --color-input: #808bb5;
+
+  --color-fg-1: #080f36;
+  --color-fg-2: #3a4065;
+  --color-fg-3: #48517a;
+  --color-fg-4: #555e85;
+  --color-fg-5: #5b6689;
+
+  /* 操作用蓝紫色，通过用绿色。图表亮色只用于填充，不作正文色。 */
+  --color-accent: #3126f9;
+  --color-accent-hover: #2318dc;
+  --color-accent-soft: #eeeefe;
+  --color-accent-fg: #ffffff;
+  --color-success: #036543;
+  --color-red: #aa2739;
+  --color-amber: #815000;
+  --color-blue: #1f4dab;
+  --color-violet: #6639ac;
+  --color-chart-primary: #4133fd;
+  --color-chart-success: #38cf81;
+  --color-chart-danger: #fe7b7a;
+  --color-chart-warning: #ffc15c;
+  --color-track: #dee0f6;
+
+  /* 录制、变量编辑等旧界面沿用 Tailwind 的色阶名，避免浅色面板上的浅字。 */
+  --color-purple-200: var(--color-violet);
+  --color-purple-300: var(--color-violet);
+  --color-purple-400: var(--color-violet);
+  --color-emerald-200: var(--color-success);
+  --color-emerald-300: var(--color-success);
+  --color-emerald-400: var(--color-success);
+  --color-amber-200: var(--color-amber);
+  --color-amber-300: var(--color-amber);
+  --color-amber-400: var(--color-amber);
+  --color-amber-500: var(--color-amber);
+  --color-sky-300: var(--color-blue);
+  --color-sky-400: var(--color-blue);
+  --color-cyan-400: var(--color-blue);
+  --color-pink-400: #a02970;
+
+  --radius-sm: 6px;
+  --radius: 9px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --font-sans: "Geist Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+
+  /* Compact type keeps the original line boxes and control dimensions. */
+  --text-xs: calc(0.75rem * var(--ui-type-scale));
+  --text-xs--line-height: 1rem;
+  --text-sm: calc(0.875rem * var(--ui-type-scale));
+  --text-sm--line-height: 1.25rem;
+  --text-base: calc(1rem * var(--ui-type-scale));
+  --text-base--line-height: 1.5rem;
+  --text-lg: calc(1.125rem * var(--ui-type-scale));
+  --text-lg--line-height: 1.75rem;
+  --text-xl: calc(1.25rem * var(--ui-type-scale));
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: calc(1.5rem * var(--ui-type-scale));
+  --text-2xl--line-height: 2rem;
+  --text-3xl: calc(1.875rem * var(--ui-type-scale));
+  --text-3xl--line-height: 2.25rem;
+  --text-page-title: calc(clamp(1.625rem, 2.25vw, 2.25rem) * var(--ui-type-scale));
+  --text-nav-label: calc(clamp(0.9375rem, 1.12vw, 1.125rem) * var(--ui-type-scale));
+  --text-project-label: calc(clamp(1rem, 1.18vw, 1.1875rem) * var(--ui-type-scale));
+  --text-form-label: calc(0.9375rem * var(--ui-type-scale));
+
+
+  /* 旧别名仅生成背景工具类（含透明度），不让 text-base 字号意外设置文字颜色。 */
+  --background-color-base: var(--color-bg-base);
+  --background-color-elev-1: var(--color-bg-elev-1);
+  --background-color-elev-2: var(--color-bg-elev-2);
+  --background-color-elev-3: var(--color-bg-elev-3);
+
+  /* shadcn/ui 语义令牌 */
+  --color-background: var(--color-bg-base);
+  --color-foreground: var(--color-fg-1);
+  --color-card: var(--color-bg-elev-1);
+  --color-card-foreground: var(--color-fg-1);
+  --color-popover: var(--color-bg-elev-1);
+  --color-popover-foreground: var(--color-fg-1);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-accent-fg);
+  --color-secondary: var(--color-bg-elev-2);
+  --color-secondary-foreground: var(--color-fg-1);
+  --color-muted: var(--color-bg-elev-2);
+  --color-muted-foreground: var(--color-fg-3);
+  --color-accent-foreground: var(--color-accent-fg);
+  --color-destructive: var(--color-red);
+  --color-destructive-foreground: #ffffff;
+  --color-ring: var(--color-accent);
+}
+
+:root {
+  --ui-type-scale: 0.86;
+  color-scheme: light;
+  background-color: var(--color-bg-base);
+  color: var(--color-fg-1);
+  --gradient-primary: linear-gradient(100deg, #2b1ffa, #4234fe);
+}
+
+@media (width < 40rem), (pointer: coarse) {
+  :root {
+    --ui-type-scale: 0.92;
+  }
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-bg-base: #0d1225;
+  --color-surface: #141b33;
+  --color-bg-elev-1: #171e36;
+  --color-bg-elev-2: #202742;
+  --color-bg-elev-3: #282f51;
+  --color-bg-hover: #293254;
+  --color-bg-code: #090f21;
+  --color-overlay: rgb(3 7 20 / 66%);
+
+  --color-border-subtle: #26304e;
+  --color-border: #344164;
+  --color-border-strong: #50638e;
+  --color-input: #7c8dbb;
+
+  --color-fg-1: #f6f7ff;
+  --color-fg-2: #d8dffb;
+  --color-fg-3: #b8c1e2;
+  --color-fg-4: #aab4d7;
+  --color-fg-5: #9ea9ce;
+
+  --color-accent: #a5a5ff;
+  --color-accent-hover: #bcbcff;
+  --color-accent-soft: #292b59;
+  --color-accent-fg: #0d1225;
+  --color-success: #63e7ac;
+  --color-red: #ff9093;
+  --color-amber: #ffca72;
+  --color-blue: #86befc;
+  --color-violet: #c7abff;
+  --color-pink-400: #ffaad6;
+  --color-destructive-foreground: #240810;
+  --color-chart-primary: #958dff;
+  --color-track: #313c60;
+  --gradient-primary: linear-gradient(100deg, #a49dff, #bcbaff);
+}
+
+@layer base {
+  /* Tailwind v4 默认边框继承 currentColor，会在弹窗、菜单等处形成黑边。 */
+  *, ::before, ::after {
+    border-color: var(--color-border);
+  }
+
+  :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"])) {
+    cursor: pointer;
+  }
+
+  :where(input, select, textarea) {
+    accent-color: var(--color-accent);
+  }
+
+  :where(select, option) {
+    background-color: var(--color-card);
+    color: var(--color-fg-1);
+  }
+
+  :where(thead) {
+    color: var(--color-fg-2);
+    background: var(--color-bg-elev-2);
+  }
+
+  :where(tbody tr) {
+    transition: background-color 120ms ease;
+  }
+
+  :where(tbody tr:hover, tbody tr:focus-within) {
+    background: var(--color-bg-hover);
+  }
+}
+
+/* 原生按钮和共用 Button 使用同一渐变。保留调用方覆盖背景色的能力。 */
+@layer components {
+  :where(button, a):is(.bg-primary, .bg-accent.text-accent-fg) {
+    background-image: var(--gradient-primary);
+  }
+
+  :where(button, a):is(.bg-primary, .bg-accent.text-accent-fg):hover {
+    background-image: none;
+    background-color: var(--color-accent-hover);
+  }
+}
+
+/* 设置与编辑页的原生文本框也沿用共享输入框主题。 */
+:where(input, textarea, select).bg-bg-base.border-border {
+  background-color: var(--color-card);
+  border-color: var(--color-input);
+}
+
+:where(input, textarea, select).bg-bg-base.border-border:focus {
+  border-color: var(--color-ring);
+}
+
+/* 旧表单中带显式黑/白字的实色按钮也要在两种主题下可读。 */
+:where(button, a).bg-amber.text-black {
+  background-color: var(--color-chart-warning);
+}
+
+:where(button, a).bg-amber-600.text-white {
+  background-color: #895400;
+}
+
+:where(button, a).bg-emerald-600.text-white {
+  background-color: #047348;
+}
+
+:where(button, a).bg-red.text-white {
+  color: var(--color-destructive-foreground);
+}
+
+/* 原生交互元素也保留键盘焦点。输入框与共用按钮有各自的焦点环。 */
+:where(a, button, input, select, textarea, summary, [role="button"]):not([data-slot]):focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.font-mono,
+[class*="tabular"],
+code,
+kbd,
+pre {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--color-accent) 20%, var(--color-card));
+  color: var(--color-fg-1);
+}
+
+/* 精修滚动条（WebKit）—— 细、中性、悬停才显形。 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-border-strong);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 实时指示器使用的慢速脉冲（例如 Sidebar 里的 “Test Runs” 圆点）。 */
+@keyframes divine-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.divine-pulse {
+  animation: divine-pulse 2s ease-in-out infinite;
+}
+
+/* 骨架屏微光使用中性色。 */
+@keyframes divine-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* ============================================================================
+   打印媒体样式 —— 测试运行报告用的干净、省墨输出
+   ========================================================================== */
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  /* 隐藏应用外壳、页头、导航栏、按钮、弹窗、提示 */
+  header,
+  aside,
+  nav,
+  [data-testid="sidebar"],
+  [data-testid="run-minimize"],
+  [data-testid="run-rerun-button"],
+  [data-testid="run-replay-link"],
+  [data-testid="run-edit-cases-link"],
+  [data-testid="run-cancel-button"],
+  [data-testid="run-print-button"],
+  [data-testid="run-interrupted-banner"],
+  [data-testid="run-case-explorer"],
+  [data-testid="run-summary-card"],
+  [role="dialog"],
+  [data-slot="dialog-portal"],
+  [data-radix-portal],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  .print\:block {
+    display: block !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  @page {
+    margin: 1.5cm;
+    size: auto;
+  }
+}
+
+/* Keep existing pixel-labelled utilities aligned with the same type scale.
+   Tiny badges and IDs that were already at 11px or less stay unchanged. */
+@layer utilities {
+  .text-\[11\.5px\] { font-size: max(0.6875rem, calc(0.71875rem * var(--ui-type-scale))); }
+  .text-\[12px\] { font-size: max(0.6875rem, calc(0.75rem * var(--ui-type-scale))); }
+  .text-\[12\.5px\] { font-size: max(0.6875rem, calc(0.78125rem * var(--ui-type-scale))); }
+  .text-\[13px\] { font-size: max(0.6875rem, calc(0.8125rem * var(--ui-type-scale))); }
+  .text-\[14px\] { font-size: max(0.6875rem, calc(0.875rem * var(--ui-type-scale))); }
+  .text-\[15px\] { font-size: max(0.6875rem, calc(0.9375rem * var(--ui-type-scale))); }
+  .text-\[16px\] { font-size: max(0.6875rem, calc(1rem * var(--ui-type-scale))); }
+  .text-\[18px\] { font-size: max(0.6875rem, calc(1.125rem * var(--ui-type-scale))); }
+  .text-\[20px\] { font-size: max(0.6875rem, calc(1.25rem * var(--ui-type-scale))); }
+  .text-\[22px\] { font-size: max(0.6875rem, calc(1.375rem * var(--ui-type-scale))); }
+  .text-\[26px\] { font-size: max(0.6875rem, calc(1.625rem * var(--ui-type-scale))); }
+  .text-\[28px\] { font-size: max(0.6875rem, calc(1.75rem * var(--ui-type-scale))); }
+  .text-\[32px\] { font-size: max(0.6875rem, calc(2rem * var(--ui-type-scale))); }
+  .text-\[34px\] { font-size: max(0.6875rem, calc(2.125rem * var(--ui-type-scale))); }
+}
+
+/* Keep typed content at a readable 16px on phones and touch screens. */
+@media (width < 40rem), (pointer: coarse) {
+  :where(input:not([type]), input:is([type="text"], [type="password"], [type="email"], [type="number"], [type="search"], [type="url"], [type="tel"]), textarea, select, [contenteditable="true"]) {
+    font-size: 1rem;
+  }
+}

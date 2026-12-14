@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "divine.fullname" . }}-config
+  labels:
+    {{- include "divine.labels" . | nindent 4 }}
+data:
+  DIVINE_LLM_PROVIDER: {{ .Values.llm.provider | quote }}
+  DIVINE_LLM_MODEL: {{ .Values.llm.model | quote }}
+  DIVINE_LLM_BASE_URL: {{ .Values.llm.baseUrl | quote }}
+  DIVINE_S3_ENDPOINT: {{ .Values.s3.endpoint | quote }}
+  DIVINE_S3_BUCKET: {{ .Values.s3.bucket | quote }}
+  DIVINE_REDIS_URL: {{ .Values.redis.url | quote }}

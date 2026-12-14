@@ -1,0 +1,143 @@
+---
+// FAQ 同时是 SEO 面：FAQPage JSON-LD 由同一份数据生成。
+const faqs = [
+  {
+    q: "我必须准备 OpenAI 或 Anthropic 的 API Key 吗？",
+    a: "不一定。手工测试管理在未连接 LLM 时就能用。要用 MCP、执行和 AI 工作流，请在工作区设置里接入并校验任意受支持的服务商：托管 API、自托管模型，或受支持的登录服务商。",
+  },
+  {
+    q: "Divine 收费吗？",
+    a: "免费。Divine 采用 Apache-2.0 许可并可自托管。没有需要订阅的托管服务，也没有与付费绑定的功能门禁。",
+  },
+  {
+    q: "它支持哪些 IDE 和 Agent？",
+    a: "任何 MCP 客户端都可以。Claude Code、Cursor 和 Codex 作为一等公民经过测试：一条 npx 命令即可注册服务端，npx @kline/divine-mcp init 会自动为你的 IDE 写入配置。想要带看板的完整本地平台？npx @kline/divine onboard 一步启动全部组件，并顺手接好你的 IDE。",
+  },
+  {
+    q: "没有源码的应用能测吗？",
+    a: "能。黑盒引擎只需要一个 URL 和测试凭证。它会发现路由、识别并执行登录、构建交互图、生成 Playwright 测试并运行 —— 全程不需要仓库权限。",
+  },
+  {
+    q: "每次执行会记录哪些证据？",
+    a: "每个测试的录像、截图、DOM 快照、控制台日志、网络 HAR 和执行 trace。失败时还会生成一份可供 Agent 读取的失败信息包，让你的编码 Agent 直接修掉底层缺陷。",
+  },
+  {
+    q: "它能替代 TestRail 或 Playwright 吗？",
+    a: "它同时承担这两种角色：带测试用例、测试集、执行记录与追溯关系的测试管理界面，加上一个确定性执行器，通过 MCP 服务商驱动 Playwright、HTTP API 和 Postgres。你可以先接入其中任意一半。",
+  },
+  {
+    q: "哪些数据会离开我的机器？",
+    a: "Divine 只会把 LLM 请求发往该工作区显式配置的服务商。选择自托管服务商，推理就留在你自己的基础设施里。服务商密钥加密保存在 Divine 服务端，绝不会下发给 MCP 客户端。",
+  },
+  {
+    q: "它在 CI 里怎么跑？",
+    a: "一个 composite GitHub Action 跑完测试集，用单条 PR 评论更新结果与失败摘录，并在测试失败时让检查失败：退出码 0 表示通过，1 表示测试失败，2 表示基础设施错误。",
+  },
+];
+
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+});
+---
+
+<section class="section faq" id="faq">
+  <div class="wrap faq-grid">
+    <div class="faq-head" data-reveal>
+      <h2 class="section-title">常见问题，逐个回答。</h2>
+      <p class="section-sub">
+        更长的答案在<a href="/docs/help/faq/">文档常见问题</a>里。
+      </p>
+    </div>
+
+    <div class="faq-list" data-reveal style="--reveal-delay: 0.08s">
+      {
+        faqs.map((faq, i) => (
+          <details class="faq-item" open={i === 0}>
+            <summary>
+              <span>{faq.q}</span>
+              <svg class="faq-chev" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <p>{faq.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json" set:html={jsonLd} />
+
+<style>
+  .faq {
+    border-top: 1px solid var(--border);
+  }
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 64px;
+    align-items: start;
+  }
+  .faq-head .section-sub a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+  }
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 2px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    list-style: none;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary:hover {
+    color: var(--accent);
+  }
+  .faq-chev {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--text-3);
+    transition: rotate 0.25s var(--ease-out);
+  }
+  .faq-item[open] .faq-chev {
+    rotate: 180deg;
+  }
+  .faq-item p {
+    margin: 0;
+    padding: 0 2px 20px;
+    color: var(--text-2);
+    font-size: 14.5px;
+    line-height: 1.7;
+    max-width: 40em;
+  }
+
+  @media (max-width: 900px) {
+    .faq-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+</style>

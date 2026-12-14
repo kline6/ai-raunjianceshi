@@ -1,0 +1,111 @@
+name: release-ts-sdk
+
+# M4-6: build + publish @kline/divine-sdk to npm on the shared `v*` release
+# tag through OIDC Trusted Publishing. On PRs, the build + typecheck validate
+# the package.
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "sdk/typescript/**"
+      - ".github/workflows/release-ts-sdk.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing v* release tag to publish to npm
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk/typescript
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Validate package contents (publish dry-run)
+        # `npm pack --dry-run` + `npm publish --dry-run` prove the tarball builds
+        # and would be accepted by the registry before an OIDC publish run.
+        run: |
+          npm pack --dry-run
+          npm publish --dry-run --access public
+
+  publish-npm:
+    name: "@kline/divine-sdk → npm"
+    if: github.event_name == 'push'
+    needs: [build]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: sdk/typescript
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      # Node 20 ships npm 10; trusted publishing requires npm >= 11.5.1.
+      - name: Upgrade npm for OIDC trusted publishing
+        run: npm install -g npm@11.5.2
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Tag matches package version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          [ "$TAG_VERSION" = "$PKG_VERSION" ] || {
+            echo "tag $GITHUB_REF_NAME != package.json $PKG_VERSION" >&2; exit 1; }
+      - name: Publish to npm
+        run: npm publish --access public
+
+  recover-npm:
+    name: "Recover @kline/divine-sdk npm publish"
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: sdk/typescript
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      - name: Upgrade npm for OIDC trusted publishing
+        run: npm install -g npm@11.5.2
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Tag matches package version
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          TAG_VERSION="${RELEASE_TAG#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          [ "$TAG_VERSION" = "$PKG_VERSION" ] || {
+            echo "tag $RELEASE_TAG != package.json $PKG_VERSION" >&2; exit 1; }
+      - name: Publish to npm
+        run: npm publish --access public

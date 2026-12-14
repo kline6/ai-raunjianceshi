@@ -1,0 +1,71 @@
+name: dogfood
+
+# M4-16: "Divine tests Divine". Bring up the full docker-compose stack, wait
+# for the API to be healthy, then run the dogfood smoke suite against it.
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - "infra/docker/**"
+      - "tests/dogfood/**"
+      - ".github/workflows/dogfood.yml"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      # Mirror m1c-e2e.yml — inject every var compose substitutes so we don't
+      # depend on .env.example placeholder values (which include a 31-char
+      # auth secret and a non-base64 encryption key that fail validation).
+      POSTGRES_PASSWORD: divine
+      DIVINE_DATABASE_URL: postgresql+asyncpg://divine:divine@postgres:5432/divine
+      DIVINE_REDIS_URL: redis://redis:6379/0
+      DIVINE_S3_ENDPOINT: http://minio:9000
+      DIVINE_S3_BUCKET: divine-artifacts
+      DIVINE_S3_ACCESS_KEY: minioadmin
+      DIVINE_S3_SECRET_KEY: minioadmin
+      DIVINE_ENCRYPTION_KEY: Y2ktZW5jcnlwdGlvbi1rZXktMzItYnl0ZS1iYXNlNjQ= # gitleaks:allow  pragma: allowlist secret -- CI dummy
+      DIVINE_AUTH_SECRET: ci-secret-32-characters-minimum-for-jwt
+      DIVINE_WEB_URL: http://localhost:3000
+      DIVINE_API_URL: http://localhost:4000
+      DIVINE_OAUTH_GOOGLE_CLIENT_ID: ci-client-id
+      DIVINE_OAUTH_GOOGLE_CLIENT_SECRET: ci-client-secret
+    steps:
+      - uses: actions/checkout@v7
+      - name: Boot the stack
+        run: |
+          for attempt in 1 2 3; do
+            if docker compose -f infra/docker/docker-compose.yml --profile zero up -d --build; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "stack boot failed (attempt $attempt/3); retrying in 10s"
+              sleep 10
+            fi
+          done
+          exit 1
+      - name: Dump migrate + api logs on boot failure
+        if: failure()
+        run: |
+          docker compose -f infra/docker/docker-compose.yml logs migrate || true
+          docker compose -f infra/docker/docker-compose.yml logs api | tail -200 || true
+          docker compose -f infra/docker/docker-compose.yml logs postgres | tail -100 || true
+      - name: Wait for API health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:4000/health >/dev/null 2>&1; then
+              echo "API healthy"; exit 0
+            fi
+            sleep 5
+          done
+          echo "API did not become healthy in time" >&2
+          docker compose -f infra/docker/docker-compose.yml logs api | tail -100
+          exit 1
+      - name: Run dogfood smoke
+        run: DIVINE_API_URL=http://localhost:4000 bash tests/dogfood/smoke.sh
+      - name: Tear down
+        if: always()
+        run: docker compose -f infra/docker/docker-compose.yml down -v

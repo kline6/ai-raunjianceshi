@@ -1,0 +1,266 @@
+---
+import arrowIcon from "@phosphor-icons/core/assets/regular/arrow-right.svg?raw";
+import bookIcon from "@phosphor-icons/core/assets/regular/book-open.svg?raw";
+
+const year = new Date().getFullYear();
+
+// Product Hunt 上线徽章（官方嵌入代码 —— 原样保留，内联样式自包含）。
+const productHuntBadge = `<a href="https://www.producthunt.com/products/divine?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-divine" target="_blank" rel="noopener noreferrer"><img alt="Divine — 开源 MCP 原生测试平台 | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1191509&amp;theme=light&amp;t=1783623504247"></a>`;
+
+const footCols = [
+  {
+    title: "产品",
+    links: [
+      { label: "功能", href: "/#features" },
+      { label: "MCP 工具", href: "/#mcp-tools" },
+      { label: "部署方式", href: "/#deploy" },
+      { label: "CI Action", href: "/#ci" },
+      { label: "能力对比", href: "/#compare" },
+    ],
+  },
+  {
+    title: "文档",
+    links: [
+      { label: "快速开始", href: "/docs/guides/getting-started/" },
+      { label: "安装 MCP 服务端", href: "/docs/install/mcp-server/" },
+      { label: "Agent 工作流", href: "/docs/guides/agent-workflow/" },
+      { label: "CLI 参考", href: "/docs/reference/cli/" },
+      { label: "自托管部署", href: "/docs/guides/self-hosting/" },
+      { label: "故障排查", href: "/docs/help/troubleshooting/" },
+    ],
+  },
+  {
+    title: "项目",
+    links: [
+      { label: "GitHub", href: "https://github.com/kline/divine", ext: true },
+      { label: "路线图", href: "https://github.com/kline/divine/blob/main/docs/ROADMAP.md", ext: true },
+      { label: "参与贡献", href: "https://github.com/kline/divine/blob/main/CONTRIBUTING.md", ext: true },
+      { label: "更新日志", href: "https://github.com/kline/divine/blob/main/CHANGELOG.md", ext: true },
+      { label: "安全策略", href: "https://github.com/kline/divine/blob/main/SECURITY.md", ext: true },
+      { label: "许可协议（Apache-2.0）", href: "https://github.com/kline/divine/blob/main/LICENSE", ext: true },
+    ],
+  },
+];
+---
+
+<section class="section closing">
+  <div class="wrap closing-inner" data-reveal>
+    <h2 class="closing-title">Apache-2.0 许可。<br />默认自托管。</h2>
+    <p class="closing-sub">
+      你的技术栈，你的 LLM，你的数据。整个平台可以跑在一台笔记本上，也可以跑在集群里。
+    </p>
+    <div class="closing-ctas">
+      <a href="/docs/guides/getting-started/" class="btn btn-primary">
+        快速开始
+        <Fragment set:html={arrowIcon} />
+      </a>
+      <a href="/docs/" class="btn btn-ghost">
+        <Fragment set:html={bookIcon} />
+        阅读文档
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand-col">
+        <div class="foot-brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true" class="foot-mark">
+            <rect width="32" height="32" rx="7" fill="#161719"></rect>
+            <rect x="8" y="9.5" width="16" height="3.4" rx="1.7" fill="#4ade80"></rect>
+            <rect x="8" y="16.4" width="7.5" height="3.4" rx="1.7" fill="#4ade80" opacity=".55"></rect>
+            <path d="M18.6 18.9l2.6 2.6 4.6-5.4" fill="none" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>Divine</span>
+        </div>
+        <p class="foot-tag">
+          开源、MCP 原生的测试平台。手工测试管理、确定性执行，AI 可选。
+        </p>
+        <div class="ph-badge" set:html={productHuntBadge} />
+        <a class="kline-badge" href="https://kline.dev" target="_blank" rel="noopener noreferrer">
+          <img src="/assets/brand/kline-logo-mark.png" alt="" aria-hidden="true" />
+          <span class="kline-badge-text">
+            <small>技术支持</small>
+            <strong>Kline</strong>
+          </span>
+        </a>
+      </div>
+
+      {
+        footCols.map((col) => (
+          <nav class="foot-col" aria-label={col.title}>
+            <h3>{col.title}</h3>
+            <ul>
+              {col.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target={link.ext ? "_blank" : undefined}
+                    rel={link.ext ? "noopener" : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <p class="foot-copy">
+      Divine 是 <a href="https://kline.dev" target="_blank" rel="noopener">Kline</a>
+      旗下的项目。Apache-2.0 许可 —— 署名声明见 <a href="/LICENSE">LICENSE</a>。
+    </p>
+  </div>
+</footer>
+
+<style>
+  .closing {
+    text-align: center;
+    padding-block: 140px;
+  }
+  .closing-title {
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    margin: 0 0 18px;
+  }
+  .closing-sub {
+    color: var(--text-2);
+    font-size: 17px;
+    max-width: 46ch;
+    margin: 0 auto 36px;
+  }
+  .closing-ctas {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .foot {
+    border-top: 1px solid var(--border);
+    padding-block: 56px 40px;
+  }
+  .foot-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 3fr));
+    gap: 40px;
+    margin-bottom: 44px;
+  }
+  .foot-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .foot-mark {
+    width: 26px;
+    height: 26px;
+  }
+  .foot-tag {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-3);
+    max-width: 34ch;
+  }
+  .kline-badge {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 250px;
+    height: 54px;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-2);
+    font-size: 18px;
+    font-weight: 600;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .kline-badge:hover {
+    color: var(--text);
+    border-color: var(--text-3);
+  }
+  .kline-badge img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+  /* Endorsement lockup: "powered by" reads as the qualifier, the parent brand
+     carries the weight — so the two never look like one two-word name. */
+  .kline-badge-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .kline-badge-text small {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .kline-badge-text strong {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .ph-badge {
+    margin-top: 20px;
+  }
+  .foot-col h3 {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .foot-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .foot-col a {
+    font-size: 13.5px;
+    color: var(--text-2);
+    transition: color 0.2s;
+  }
+  .foot-col a:hover {
+    color: var(--text);
+  }
+  .foot-copy {
+    margin: 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 900px) {
+    .closing {
+      padding-block: 96px;
+    }
+    .foot-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+    .foot-brand-col {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 540px) {
+    .foot-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

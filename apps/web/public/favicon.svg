@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 42" role="img" aria-label="Divine">
+  <defs>
+    <linearGradient id="check-surface" x1="11" y1="36" x2="39" y2="5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2617ff"/>
+      <stop offset="1" stop-color="#9184ff"/>
+    </linearGradient>
+    <linearGradient id="check-wing" x1="4" y1="13" x2="21" y2="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#644eff"/>
+      <stop offset="1" stop-color="#9b91ff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#check-wing)" d="m3 21 10-10 11 11-10 10Z"/>
+  <path fill="#3023fb" d="m3 21 10-10 8 8Z"/>
+  <path fill="url(#check-surface)" d="M12.5 30.4 36 4l9 8.8L21.5 39.5Z" transform="translate(-1)"/>
+  <path fill="#5442fd" fill-opacity=".67" d="m12 30 12-14 7 7-10 12Z"/>
+</svg>

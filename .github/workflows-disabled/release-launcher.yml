@@ -1,0 +1,159 @@
+name: release-launcher
+
+# Publish the local-bundle launcher on the shared `v*` release tag:
+#   - @kline/divine → npm  (npx @kline/divine onboard)
+#
+# The package ships the built assets inside the tarball (~3 MB): the web
+# dashboard build + all workspace wheels, produced by
+# scripts/build-bundle-assets.sh and copied in by the package's prepack
+# (scripts/sync-assets.js). npm uses OIDC Trusted Publishing, so no NPM_TOKEN
+# secret is maintained. On PRs, everything up to the publish runs as validation.
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "packages/divine-npx/**"
+      - "packaging/divine.*.tmpl"
+      - "scripts/build-bundle-assets.sh"
+      - "scripts/build-dist-bundle.sh"
+      - "scripts/publish-installers.sh"
+      - ".github/workflows/release-launcher.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing v* release tag to publish to npm
+        required: true
+        type: string
+
+permissions:
+  contents: write # create GitHub Release on tag
+
+jobs:
+  npm:
+    name: "@kline/divine → npm"
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.5.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+          registry-url: "https://registry.npmjs.org"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install web deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Build bundle assets (web dist + wheels)
+        run: ./scripts/build-bundle-assets.sh
+
+      - name: Unit tests
+        working-directory: packages/divine-npx
+        run: npm test
+
+      - name: Validate package contents (pack dry-run runs prepack sync-assets)
+        working-directory: packages/divine-npx
+        run: |
+          npm pack --dry-run
+          npm publish --dry-run --access public
+
+  publish-npm:
+    name: "@kline/divine → npm"
+    if: github.event_name == 'push'
+    needs: [npm]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.5.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+          registry-url: "https://registry.npmjs.org"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Upgrade npm for OIDC trusted publishing
+        run: npm install -g npm@11.5.2
+      - name: Install web deps
+        run: pnpm install --frozen-lockfile
+      - name: Build bundle assets (web dist + wheels)
+        run: ./scripts/build-bundle-assets.sh
+      - name: Tag matches package version
+        working-directory: packages/divine-npx
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          [ "$TAG_VERSION" = "$PKG_VERSION" ] || {
+            echo "tag $GITHUB_REF_NAME != package.json $PKG_VERSION" >&2; exit 1; }
+      - name: Publish to npm
+        working-directory: packages/divine-npx
+        run: npm publish --access public
+      - name: GitHub Release
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  recover-npm:
+    name: "Recover @kline/divine npm publish"
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.5.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+          registry-url: "https://registry.npmjs.org"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Upgrade npm for OIDC trusted publishing
+        run: npm install -g npm@11.5.2
+      - name: Install web deps
+        run: pnpm install --frozen-lockfile
+      - name: Build bundle assets (web dist + wheels)
+        run: ./scripts/build-bundle-assets.sh
+      - name: Unit tests
+        working-directory: packages/divine-npx
+        run: npm test
+      - name: Tag matches package version
+        working-directory: packages/divine-npx
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          TAG_VERSION="${RELEASE_TAG#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          [ "$TAG_VERSION" = "$PKG_VERSION" ] || {
+            echo "tag $RELEASE_TAG != package.json $PKG_VERSION" >&2; exit 1; }
+      - name: Publish to npm
+        working-directory: packages/divine-npx
+        run: npm publish --access public

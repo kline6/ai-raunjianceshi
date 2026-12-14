@@ -1,0 +1,60 @@
+---
+// 真实的产品录屏：仓库里那段 30 秒演示（PRD 生成的测试集对着内置示例应用跑绿）。
+// 懒加载，位置在首屏之下。
+---
+
+<section class="section demo" id="demo">
+  <div class="wrap">
+    <div class="demo-head" data-reveal>
+      <h2 class="section-title">看一次真实执行。</h2>
+      <p class="section-sub">
+        一个由 PRD 生成的测试集正在执行内置示例应用：包含 API 步骤、浏览器步骤和截图。自己复跑之前，请先连接工作区模型。
+      </p>
+    </div>
+
+    <figure class="demo-frame" data-reveal style="--reveal-delay: 0.08s">
+      <img
+        src="/demo.gif"
+        alt="Divine 演示：一个由 PRD 生成的测试集对着 Brewly 示例应用跑绿，画面展示实时日志、API 步骤以及带截图的浏览器步骤"
+        width="1200"
+        height="675"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>
+        本地复跑：<code>make demo</code>，然后打开
+        <code>localhost:3000</code>。
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .demo {
+    border-top: 1px solid var(--border);
+  }
+  .demo-head {
+    margin-bottom: 44px;
+  }
+  .demo-frame {
+    margin: 0;
+  }
+  .demo-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-card);
+    box-shadow: 0 32px 90px -40px #000000e0;
+  }
+  .demo-frame figcaption {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+  .demo-frame code {
+    font-family: var(--font-mono);
+    font-size: 0.95em;
+    color: var(--text-2);
+  }
+</style>

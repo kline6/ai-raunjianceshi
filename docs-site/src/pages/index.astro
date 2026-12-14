@@ -1,0 +1,144 @@
+---
+import "@fontsource-variable/space-grotesk";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/700.css";
+import "../styles/landing.css";
+
+import LandingNav from "../components/landing/LandingNav.astro";
+import Hero from "../components/landing/Hero.astro";
+import QuickStart from "../components/landing/QuickStart.astro";
+import HowItWorks from "../components/landing/HowItWorks.astro";
+import ClosedLoop from "../components/landing/ClosedLoop.astro";
+import DemoReel from "../components/landing/DemoReel.astro";
+import Features from "../components/landing/Features.astro";
+import AgentTools from "../components/landing/AgentTools.astro";
+import DeployModes from "../components/landing/DeployModes.astro";
+import LlmReadiness from "../components/landing/LlmReadiness.astro";
+import CiAction from "../components/landing/CiAction.astro";
+import Comparison from "../components/landing/Comparison.astro";
+import Faq from "../components/landing/Faq.astro";
+import Closing from "../components/landing/Closing.astro";
+
+const siteUrl = "https://divine.kline.dev";
+const title = "Divine：开源、MCP 原生的测试平台";
+const description =
+  "面向 IDE Agent 的自托管 QA 平台：连接工作区 LLM，即可在 Claude Code 或 Cursor 中生成、执行并发布带视频证据的端到端测试。";
+const ogImage = `${siteUrl}/og.png`;
+
+const softwareLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Divine",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Linux, macOS, Windows",
+  url: siteUrl,
+  description,
+  license: "https://www.apache.org/licenses/LICENSE-2.0",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  softwareHelp: `${siteUrl}/docs/`,
+  sameAs: ["https://github.com/kline/divine"],
+});
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={`${siteUrl}/`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta
+      name="keywords"
+      content="开源测试平台, MCP 测试, 端到端测试, E2E 测试, 测试自动化, Claude Code 测试, Cursor 测试, 自托管 QA, Playwright, 测试用例管理, AI 生成测试"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Divine" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${siteUrl}/`} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Divine：开源、MCP 原生的测试平台" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#0a0a0a" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RH105WWMNF" is:inline></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-RH105WWMNF');
+    </script>
+    <script type="application/ld+json" set:html={softwareLd} />
+    <script>
+      // Gate reveal-hidden styles behind a js class so no-JS visitors see content.
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body class="landing">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <LandingNav />
+    <main id="main">
+      <Hero />
+      <QuickStart />
+      <HowItWorks />
+      <ClosedLoop />
+      <DemoReel />
+      <Features />
+      <AgentTools />
+      <DeployModes />
+      <LlmReadiness />
+      <CiAction />
+      <Comparison />
+      <Faq />
+      <Closing />
+    </main>
+
+    <script>
+      // Scroll reveal
+      const els = document.querySelectorAll("[data-reveal]");
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-in");
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.18, rootMargin: "0px 0px -8% 0px" }
+        );
+        for (const el of els) io.observe(el);
+      } else {
+        for (const el of els) el.classList.add("is-in");
+      }
+    </script>
+
+    <style>
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        z-index: 20;
+        padding: 10px 18px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-radius: 0 0 8px 0;
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+[project]
+name = "kline-divine-cli"
+version = "0.16.0"
+description = "Command-line interface for Divine"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Divine contributors" }]
+dependencies = ["kline-divine-sdk>=0.1.0", "kline-divine-lifecycle>=0.1.0"]
+
+[project.scripts]
+divine = "divine_cli.main:main"
+
+[project.urls]
+Homepage = "https://divine.dev"
+Source = "https://github.com/kline/divine"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/divine_cli"]

@@ -1,0 +1,104 @@
+---
+const steps = [
+  {
+    name: "管理",
+    tag: "立即可用",
+    body: "在连接模型之前，就能登录、组织工作区、管理测试用例。",
+  },
+  {
+    name: "连接",
+    tag: "自带模型",
+    body: "在设置里保存任意受支持的服务商（托管或自托管），然后校验一次。",
+  },
+  {
+    name: "执行",
+    tag: "LLM 就绪",
+    body: "运行 MCP 工具、执行测试集、生成测试、诊断失败，功能集完全相同。",
+  },
+];
+---
+
+<section class="section readiness-sec">
+  <div class="wrap">
+    <div class="readiness-head" data-reveal>
+      <h2 class="section-title">同一个产品，自带你的模型。</h2>
+      <p class="section-sub">
+        服务商部署在哪里，并不改变产品本身。工作区模型校验一次，之后 Divine 就用它来完成 MCP 执行与 AI 工作流。
+      </p>
+    </div>
+
+    <div class="readiness" data-reveal style="--reveal-delay: 0.1s">
+      {
+        steps.map((step, i) => (
+          <div class={`readiness-step ${i === 0 ? "readiness-first" : ""}`}>
+            <div class="readiness-top">
+              <span class="readiness-name">{step.name}</span>
+              <span class="readiness-tag">{step.tag}</span>
+            </div>
+            <p>{step.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .readiness-sec {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: #0c0d0e;
+  }
+  .readiness-head {
+    margin-bottom: 52px;
+  }
+  .readiness {
+    display: grid;
+    grid-template-columns: 5fr 4fr 3fr;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .readiness-step {
+    padding: 30px 28px 34px;
+    background: var(--surface);
+  }
+  .readiness-step + .readiness-step {
+    border-left: 1px solid var(--border);
+  }
+  .readiness-first {
+    background: linear-gradient(150deg, #11271b 0%, var(--surface) 70%);
+  }
+  .readiness-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .readiness-name {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .readiness-tag {
+    font-size: 12.5px;
+    color: var(--text-3);
+  }
+  .readiness-step p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+  @media (max-width: 900px) {
+    .readiness {
+      grid-template-columns: 1fr;
+    }
+    .readiness-step + .readiness-step {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+  }
+</style>

@@ -1,0 +1,43 @@
+[project]
+name = "kline-divine-lifecycle"
+version = "0.16.0"
+description = "Divine testing lifecycle — analyze→generate→start→wait→run→report"
+requires-python = ">=3.11"
+# No third-party runtime deps: the lifecycle core is stdlib-only so it can drive
+# any target project. The generated tests do use `requests` / `playwright`, but
+# Divine provisions those on demand into the interpreter that runs them
+# (`pydeps.ensure`) rather than declaring them here — the person testing their
+# app never runs `pip install`.
+dependencies = []
+
+# Frontend execution runtime. Divine BUNDLES the browser driver so the user
+# never installs playwright themselves (it provisions Chromium on first run).
+# Install with: pip install "kline-divine-lifecycle[frontend]"
+[project.optional-dependencies]
+frontend = ["playwright>=1.62.0"]
+# NOTE: publishing run results back to a Divine instance needs `kline-divine-sdk`.
+# It is a LOCAL path package (not on PyPI), so it is NOT listed here as a version
+# dep — that would break `uv` workspace resolution. Install it into the same env
+# with:  uv pip install --python .venv/bin/python -e sdk/python
+# Without it, publish degrades to a no-op ("kline-divine-sdk not installed").
+
+[project.scripts]
+divine = "divine_lifecycle.cli:main"
+# MCP stdio server — `uvx --from kline-divine-lifecycle divine-mcp` (or the npm
+# wrapper: `npx -y @kline/divine-mcp`).
+divine-mcp = "divine_lifecycle.mcp_server:serve"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/divine_lifecycle"]
+
+# The rest of the monorepo is pinned to 3.12, but this package is copied verbatim
+# into the npm tarball and executed by whatever interpreter the host has, down to
+# the 3.11 declared above. Linting it at py311 is what makes 3.12-only syntax a
+# CI failure here instead of a crash on a user's machine.
+[tool.ruff]
+extend = "../../pyproject.toml"
+target-version = "py311"

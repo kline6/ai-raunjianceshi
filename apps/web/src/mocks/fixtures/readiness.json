@@ -1,0 +1,6 @@
+{
+  "score": 84,
+  "blockers": [
+    { "type": "FAILING_GATING_SUITE", "message": "Smoke @ main is red", "ref": "RUN-1002" }
+  ]
+}

@@ -1,0 +1,478 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Compute which areas a PR touches so downstream jobs only run when relevant.
+  # On push to main / tags the filter is bypassed (see each job's `if:`) — main is
+  # the integration point and always gets the full matrix.
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      web: ${{ steps.filter.outputs.web }}
+      mcp: ${{ steps.filter.outputs.mcp }}
+      floor: ${{ steps.filter.outputs.floor }}
+      lifecycle: ${{ steps.filter.outputs.lifecycle }}
+      mcp_npx: ${{ steps.filter.outputs.mcp_npx }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            python:
+              - 'apps/api/**'
+              - 'apps/runner/**'
+              - 'packages/agent/**'
+              - 'packages/core/**'
+              - 'packages/db/**'
+              - 'packages/mcp/**'
+              - 'packages/shared/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'apps/web/**'
+              - 'pnpm-lock.yaml'
+              - '.github/workflows/ci.yml'
+            mcp:
+              - 'packages/mcp-npx/**'
+              - 'packages/lifecycle/**'
+              - '.github/workflows/ci.yml'
+            lifecycle:
+              - 'packages/lifecycle/**'
+            mcp_npx:
+              - 'packages/mcp-npx/**'
+            floor:
+              - 'packages/mcp-npx/**'
+              - 'packages/lifecycle/**'
+              - 'packages/divine-npx/**'
+              - '.github/workflows/ci.yml'
+
+  # packages/mcp-npx vendors the lifecycle sources at prepack. Every release
+  # publishes @kline/divine-mcp, so a lifecycle change that does not also
+  # touch packages/mcp-npx would ship a stale vendored copy. release-please
+  # cannot see that coupling, so the PR has to carry a mcp-npx change itself.
+  lifecycle-ships-with-mcp:
+    name: Lifecycle change touches the npm package
+    # release-please's own release PR touches many paths by design — it is the
+    # release, not a change that needs one.
+    if: >-
+      github.event_name == 'pull_request' &&
+      needs.changes.outputs.lifecycle == 'true' &&
+      !startsWith(github.head_ref, 'release-please--')
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: packages/mcp-npx must change too
+        if: needs.changes.outputs.mcp_npx != 'true'
+        run: |
+          echo "::error::This PR changes packages/lifecycle but not packages/mcp-npx." >&2
+          echo "packages/mcp-npx vendors the lifecycle sources at prepack, so the" >&2
+          echo "npm package would ship this change with a stale vendored copy." >&2
+          echo "Touch packages/mcp-npx in the same PR — a comment or doc line is" >&2
+          echo "enough to keep the vendored sources honest." >&2
+          exit 1
+
+  python-lint:
+    name: Python lint (ruff + mypy)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --all-extras --dev --all-packages
+
+      - name: Ruff check
+        run: uv run ruff check apps packages
+
+      - name: Ruff format check
+        run: uv run ruff format --check apps packages
+
+      - name: Anti-leak policy scan (sensitive domains & vendor tokens)
+        run: python3 scripts/git-hooks/pre_commit_guard.py --ci
+
+      - name: Mypy
+        # Type-check each package/app in a separate invocation. Tests use
+        # pytest's `--import-mode=importlib`, so per-package `conftest.py`
+        # files have no `tests/__init__.py` and all resolve to the top-level
+        # module name `conftest`. A single `mypy apps packages` (or even
+        # `mypy packages` covering both `packages/db/tests/conftest.py` and
+        # `packages/mcp/tests/conftest.py`) aborts with "Duplicate module named
+        # conftest". Splitting per package keeps full type coverage (src +
+        # tests) while ensuring each invocation sees at most one `conftest`.
+        # Do not collapse these back into broader commands.
+        run: |
+          uv run mypy apps/api
+          uv run mypy apps/runner
+          uv run mypy packages/agent
+          uv run mypy packages/core
+          uv run mypy packages/db
+          uv run mypy packages/mcp
+          uv run mypy packages/shared
+
+  python-test:
+    name: Python tests (pytest)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: divine
+          POSTGRES_PASSWORD: divine
+          POSTGRES_DB: divine
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U divine"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DIVINE_DATABASE_URL: postgresql+asyncpg://divine:divine@localhost:5432/divine
+      DIVINE_REDIS_URL: redis://localhost:6379/0
+      DIVINE_AUTH_SECRET: ci-secret-32-characters-minimum-for-jwt
+      DIVINE_ENCRYPTION_KEY: Y2ktZW5jcnlwdGlvbi1rZXktMzItYnl0ZS1iYXNlNjQ= # gitleaks:allow  pragma: allowlist secret -- CI dummy
+      DIVINE_OAUTH_GOOGLE_CLIENT_ID: ci-client-id
+      DIVINE_OAUTH_GOOGLE_CLIENT_SECRET: ci-client-secret
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --all-extras --dev --all-packages
+
+      - name: Run database migrations
+        run: uv run alembic upgrade head
+        working-directory: packages/db
+
+      - name: Export OpenAPI
+        run: env -u VIRTUAL_ENV uv run python scripts/export-openapi.py /tmp/openapi.json
+
+      - name: Diff committed snapshot
+        run: diff -u packages/shared/openapi.json /tmp/openapi.json
+
+      - name: Run pytest
+        run: uv run pytest
+
+  ts-lint:
+    name: TypeScript lint (tsc + eslint)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.5.2
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: ${{ github.workspace }}
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+  ts-test:
+    name: TypeScript tests (vitest)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.5.2
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: ${{ github.workspace }}
+
+      - name: Test
+        run: pnpm test
+
+  web-lighthouse:
+    # M1b: soft fail. Promotes to hard fail at M4 once a stable baseline and
+    # full screen coverage exist. The job builds the web bundle, serves it via
+    # `vite preview`, and runs Lighthouse against the three primary screens.
+    # Assertions live in apps/web/lighthouserc.json.
+    name: Web Lighthouse (soft fail)
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.web == 'true'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.5.2
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: ${{ github.workspace }}
+
+      - name: Build
+        run: pnpm build
+
+      - name: Start preview server
+        run: |
+          pnpm preview --host 127.0.0.1 --port 4173 > /tmp/divine-web-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then
+              echo "preview ready"; exit 0
+            fi
+            echo "waiting for preview ($i/30)"; sleep 2
+          done
+          echo "preview never became ready"
+          cat /tmp/divine-web-preview.log || true
+          exit 1
+
+      - name: Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v12
+        continue-on-error: true
+        with:
+          urls: |
+            http://127.0.0.1:4173/_app/dashboard
+            http://127.0.0.1:4173/_app/cases
+            http://127.0.0.1:4173/_app/runs
+          uploadArtifacts: true
+          configPath: ./apps/web/lighthouserc.json
+
+  build-images:
+    name: Build Docker images
+    # Manual-only trigger. Docker builds are expensive and not needed on every
+    # PR/push, so they no longer auto-run — kick them off via the Actions UI
+    # ("Run workflow" on the CI workflow) when validating image-related
+    # changes. The previous publish-to-GHCR job is removed entirely; build
+    # locally if you need an image to run.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    needs: [python-lint, python-test, ts-lint, ts-test]
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - name: api
+            dockerfile: infra/docker/Dockerfile.api
+          - name: runner
+            dockerfile: infra/docker/Dockerfile.runner
+          - name: web
+            dockerfile: infra/docker/Dockerfile.web
+          - name: divine
+            dockerfile: infra/docker/Dockerfile.divine
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build ${{ matrix.image.name }} image (no push)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.image.dockerfile }}
+          push: false
+          tags: divine-${{ matrix.image.name }}:ci-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}
+
+  # ------------------------------------------------------------------------
+  # Version floor — the npm packages declare Node >= 18 and the bundled Python
+  # declares >= 3.11, but every other job runs Node 22 / Python 3.12. A PEP 695
+  # `type` alias once shipped to npm that way and crashed every tool on a 3.11
+  # host. This job runs BOTH packages against the versions they promise.
+  # ------------------------------------------------------------------------
+  version-floor:
+    name: Version floor (Node 18 + Python 3.11)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.floor == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "18"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      # The unit tests import very little of the bundled tree, so compiling every
+      # module is what actually catches syntax the floor cannot parse.
+      - name: Compile the bundled Python on 3.11
+        working-directory: packages/mcp-npx
+        run: |
+          node scripts/sync-python.js
+          python -m compileall -q python
+      - name: Install MCP package dependencies
+        working-directory: packages/mcp-npx
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+
+      - name: MCP package tests on Node 18
+        working-directory: packages/mcp-npx
+        run: npm test
+
+      - name: Launcher tests on Node 18
+        working-directory: packages/divine-npx
+        run: npm test
+
+  # ------------------------------------------------------------------------
+  # @kline/divine-mcp (npx wrapper) — prove the artifact users actually install:
+  # bundle sync, JSON-RPC boot smoke via the real bin, and a tarball dry-run.
+  # Also validates the uvx path: build the kline-divine-lifecycle wheel and boot
+  # the same MCP handshake through its `divine-mcp` console script.
+  # ------------------------------------------------------------------------
+  mcp-package:
+    name: MCP package (npx + uvx smoke)
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.mcp == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install MCP package dependencies
+        working-directory: packages/mcp-npx
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+
+      - name: npm smoke test (sync bundle + MCP boot via bin)
+        working-directory: packages/mcp-npx
+        run: npm test
+
+      - name: npm pack dry-run (tarball contents gate)
+        working-directory: packages/mcp-npx
+        run: npm pack --dry-run
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Build kline-divine-lifecycle wheel
+        run: uv build --project packages/lifecycle -o dist-lifecycle
+
+      - name: uvx boot smoke (console script from the wheel)
+        env:
+          DIVINE_API_URL: http://127.0.0.1:41999
+          DIVINE_API_KEY: sk_divine_ci
+        run: |
+          # The server refuses to boot without valid credentials — run a whoami stub.
+          python3 scripts/mcp_whoami_stub.py &
+          for i in $(seq 1 50); do
+            curl -sf -o /dev/null -H "Authorization: Bearer $DIVINE_API_KEY" \
+              "$DIVINE_API_URL/api/v1/api-keys/whoami" && break
+            sleep 0.1
+          done
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' \
+            | uvx --from "$(ls dist-lifecycle/*.whl)" divine-mcp \
+            | python3 -c '
+          import sys, json
+          lines = [json.loads(l) for l in sys.stdin if l.strip()]
+          assert "divine" in lines[0]["result"]["serverInfo"]["name"], lines[0]
+          tools = [t["name"] for t in lines[1]["result"]["tools"]]
+          assert "run_tests" in tools and "blackbox_discover_app" in tools, tools
+          print(f"uvx boot OK: {len(tools)} tools")
+          '

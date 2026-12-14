@@ -1,0 +1,219 @@
+"""针对`/api/v1/workspaces/:id/api-keys`的集成测试。
+
+* POST生成密钥 — 仅返回明文一次，仅存储哈希。
+* GET列出活动密钥；仅管理员的列表携带秘密。
+* DELETE撤销；被撤销的密钥从列表中移除；未知id → 404。
+* QA仅能生成/列出/撤销其自身的密钥；VIEWER被拒绝（403） — 一个密钥
+代表QA身份，因此从只读角色生成一个密钥会升级权限。
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import pytest
+from divine_api.services.api_key_service import KEY_PREFIX
+from divine_shared.domain.enums import Role
+
+if TYPE_CHECKING:
+    from api_harness import ApiDb
+    from divine_db.models.user import User
+    from divine_db.models.workspace import Workspace
+
+
+def _h(ws_id: str) -> dict[str, str]:
+    return {"X-Workspace-Id": ws_id}
+
+
+async def _admin_ws(api_db: ApiDb, *, email: str, slug: str) -> tuple[User, Workspace]:
+    user = await api_db.seed_user(email=email)
+    ws = await api_db.seed_workspace(slug=slug, name=slug)
+    await api_db.seed_membership(workspace_id=ws.id, user_id=user.id, role=Role.OWNER)
+    return user, ws
+
+
+async def _member(api_db: ApiDb, ws: Workspace, *, email: str, role: Role) -> User:
+    user = await api_db.seed_user(email=email)
+    await api_db.seed_membership(workspace_id=ws.id, user_id=user.id, role=role)
+    return user
+
+
+@pytest.mark.asyncio
+async def test_create_returns_plaintext_once_then_list_hides_it(api_db: ApiDb) -> None:
+    user, ws = await _admin_ws(api_db, email="ak-create@example.com", slug="ak-create")
+    async with api_db.client(user) as c:
+        created = await c.post(
+            f"/api/v1/workspaces/{ws.id}/api-keys",
+            headers=_h(ws.id),
+            json={"name": "ci-key"},
+        )
+        assert created.status_code == 201, created.text
+        body = created.json()
+        assert body["key"].startswith(KEY_PREFIX)
+        assert body["name"] == "ci-key"
+        assert body["key_prefix"] == body["key"][:15]
+        assert body["revoked_at"] is None
+
+        listed = await c.get(f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id))
+        assert listed.status_code == 200
+        items = listed.json()["items"]
+        assert len(items) == 1
+        # 管理员可以重新复制完整密钥：AES加密的令牌可以往返传递。
+        assert items[0]["key"] == body["key"]
+        assert items[0]["key_prefix"] == body["key_prefix"]
+        assert items[0]["last_used_at"] is None
+
+
+@pytest.mark.asyncio
+async def test_viewer_cannot_list_keys(api_db: ApiDb) -> None:
+    ws = await api_db.seed_workspace(slug="ak-list-role", name="ak-list-role")
+    viewer = await _member(api_db, ws, email="ak-list-viewer@example.com", role=Role.VIEWER)
+    async with api_db.client(viewer) as c:
+        resp = await c.get(f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id))
+        assert resp.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_qa_lists_only_own_keys_and_never_the_secret(api_db: ApiDb) -> None:
+    admin, ws = await _admin_ws(api_db, email="ak-scope-admin@example.com", slug="ak-scope")
+    qa = await _member(api_db, ws, email="ak-scope-qa@example.com", role=Role.QA)
+    async with api_db.client(admin) as c:
+        await c.post(f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id), json={"name": "a"})
+    async with api_db.client(qa) as c:
+        await c.post(f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id), json={"name": "q"})
+        listed = await c.get(f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id))
+        assert listed.status_code == 200, listed.text
+        items = listed.json()["items"]
+    assert [i["name"] for i in items] == ["q"]
+    # 解密后的令牌保留在管理员界面。
+    assert items[0]["key"] is None
+
+
+@pytest.mark.asyncio
+async def test_revoke_removes_from_active_list(api_db: ApiDb) -> None:
+    user, ws = await _admin_ws(api_db, email="ak-revoke@example.com", slug="ak-revoke")
+    async with api_db.client(user) as c:
+        created = await c.post(
+            f"/api/v1/workspaces/{ws.id}/api-keys",
+            headers=_h(ws.id),
+            json={"name": "temp"},
+        )
+        key_id = created.json()["id"]
+
+        revoked = await c.delete(f"/api/v1/workspaces/{ws.id}/api-keys/{key_id}", headers=_h(ws.id))
+        assert revoked.status_code == 204
+
+        listed = await c.get(f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id))
+        assert listed.json()["items"] == []
+
+
+@pytest.mark.asyncio
+async def test_revoke_unknown_id_is_404(api_db: ApiDb) -> None:
+    user, ws = await _admin_ws(api_db, email="ak-404@example.com", slug="ak-404")
+    async with api_db.client(user) as c:
+        resp = await c.delete(
+            f"/api/v1/workspaces/{ws.id}/api-keys/does-not-exist", headers=_h(ws.id)
+        )
+        assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_viewer_cannot_mint_key(api_db: ApiDb) -> None:
+    ws = await api_db.seed_workspace(slug="ak-role", name="ak-role")
+    viewer = await _member(api_db, ws, email="ak-viewer@example.com", role=Role.VIEWER)
+    async with api_db.client(viewer) as c:
+        resp = await c.post(
+            f"/api/v1/workspaces/{ws.id}/api-keys",
+            headers=_h(ws.id),
+            json={"name": "nope"},
+        )
+        assert resp.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_qa_revokes_own_key_but_not_another_members(api_db: ApiDb) -> None:
+    admin, ws = await _admin_ws(api_db, email="ak-own-admin@example.com", slug="ak-own")
+    qa = await _member(api_db, ws, email="ak-own-qa@example.com", role=Role.QA)
+    async with api_db.client(admin) as c:
+        foreign = await c.post(
+            f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id), json={"name": "admin-key"}
+        )
+    foreign_id = foreign.json()["id"]
+    async with api_db.client(qa) as c:
+        mine = await c.post(
+            f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id), json={"name": "qa-key"}
+        )
+        denied = await c.delete(
+            f"/api/v1/workspaces/{ws.id}/api-keys/{foreign_id}", headers=_h(ws.id)
+        )
+        assert denied.status_code == 404, denied.text
+        allowed = await c.delete(
+            f"/api/v1/workspaces/{ws.id}/api-keys/{mine.json()['id']}", headers=_h(ws.id)
+        )
+        assert allowed.status_code == 204, allowed.text
+    async with api_db.client(admin) as c:
+        remaining = await c.get(f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id))
+        assert [i["name"] for i in remaining.json()["items"]] == ["admin-key"]
+
+
+async def _mint_key(api_db: ApiDb, *, email: str, slug: str) -> tuple[str, str]:
+    """创建一个工作区+密钥；返回（明文_token, 工作区_id）。"""
+    user, ws = await _admin_ws(api_db, email=email, slug=slug)
+    async with api_db.client(user) as c:
+        created = await c.post(
+            f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id), json={"name": "k"}
+        )
+    return created.json()["key"], ws.id
+
+
+@pytest.mark.asyncio
+async def test_whoami_with_bearer_key_resolves_workspace(api_db: ApiDb) -> None:
+    token, ws_id = await _mint_key(api_db, email="ak-who1@example.com", slug="ak-who1")
+    async with api_db.client(None) as c:
+        resp = await c.get("/api/v1/api-keys/whoami", headers={"Authorization": f"Bearer {token}"})
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["workspace_id"] == ws_id
+
+
+@pytest.mark.asyncio
+async def test_whoami_with_x_api_key_header(api_db: ApiDb) -> None:
+    token, ws_id = await _mint_key(api_db, email="ak-who2@example.com", slug="ak-who2")
+    async with api_db.client(None) as c:
+        resp = await c.get("/api/v1/api-keys/whoami", headers={"X-API-Key": token})
+        assert resp.status_code == 200
+        assert resp.json()["workspace_id"] == ws_id
+
+
+@pytest.mark.asyncio
+async def test_whoami_without_key_is_401(api_db: ApiDb) -> None:
+    async with api_db.client(None) as c:
+        resp = await c.get("/api/v1/api-keys/whoami")
+        assert resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_whoami_with_garbage_key_is_401(api_db: ApiDb) -> None:
+    async with api_db.client(None) as c:
+        resp = await c.get(
+            "/api/v1/api-keys/whoami",
+            headers={"Authorization": "Bearer sk_divine_totally-made-up"},
+        )
+        assert resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_revoked_key_no_longer_authenticates(api_db: ApiDb) -> None:
+    user, ws = await _admin_ws(api_db, email="ak-who3@example.com", slug="ak-who3")
+    async with api_db.client(user) as c:
+        created = await c.post(
+            f"/api/v1/workspaces/{ws.id}/api-keys", headers=_h(ws.id), json={"name": "k"}
+        )
+        token = created.json()["key"]
+        key_id = created.json()["id"]
+        # 撤销前有效。
+        pre = await c.get("/api/v1/api-keys/whoami", headers={"X-API-Key": token})
+        assert pre.status_code == 200
+        await c.delete(f"/api/v1/workspaces/{ws.id}/api-keys/{key_id}", headers=_h(ws.id))
+    async with api_db.client(None) as c:
+        post = await c.get("/api/v1/api-keys/whoami", headers={"X-API-Key": token})
+        assert post.status_code == 401

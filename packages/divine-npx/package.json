@@ -1,0 +1,30 @@
+{
+  "name": "@kline/divine",
+  "version": "0.16.0",
+  "description": "Divine local bundle — one command runs the full local stack (dashboard + SQLite + MCP).",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kline/divine"
+  },
+  "bin": {
+    "divine": "bin/divine.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "assets/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@kline/divine-mcp": "^0.16.0"
+  },
+  "scripts": {
+    "sync-assets": "node scripts/sync-assets.js",
+    "prepack": "node scripts/sync-assets.js",
+    "test": "node --test"
+  }
+}

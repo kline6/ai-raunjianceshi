@@ -1,0 +1,39 @@
+"""工作区自主度与路由设置。"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.orm import Mapped, mapped_column
+from divine_shared.domain.enums import AutonomyLevel
+
+from divine_db.base import Base
+from divine_db.ids import new_id
+from divine_db.types import PortableJSON
+
+
+class WorkspaceCapability(Base):
+    __tablename__ = "workspace_capabilities"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    workspace_id: Mapped[str] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
+    autonomy_level: Mapped[AutonomyLevel] = mapped_column(
+        SAEnum(
+            AutonomyLevel,
+            name="autonomy_level",
+            values_callable=lambda e: [m.value for m in e],
+        ),
+        default=AutonomyLevel.MANUAL,
+        nullable=False,
+    )
+    features_json: Mapped[dict[str, Any]] = mapped_column(
+        PortableJSON, default=dict, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )

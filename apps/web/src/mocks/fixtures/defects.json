@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "id": "def_01",
+      "created_by": "system",
+      "failure_message": "Token refresh failed",
+      "diagnosis_summary": "Check the token refresh response.",
+      "diagnosis_confidence": 0.73,
+      "public_id": "DEF-201",
+      "workspace_id": "ws_demo",
+      "title": "Checkout returns 500 on expired token refresh",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "component": "checkout",
+      "assignee_id": null,
+      "agent_diagnosis_kind": "REGRESSION",
+      "created_at": "2026-05-25T11:00:00Z",
+      "updated_at": "2026-05-27T09:00:00Z"
+    },
+    {
+      "id": "def_02",
+      "created_by": "user:demo",
+      "public_id": "DEF-202",
+      "workspace_id": "ws_demo",
+      "title": "Search pagination flakes under load",
+      "severity": "MEDIUM",
+      "status": "IN_PROGRESS",
+      "component": "search",
+      "assignee_id": null,
+      "agent_diagnosis_kind": "FLAKE",
+      "created_at": "2026-05-24T11:00:00Z",
+      "updated_at": "2026-05-26T09:00:00Z"
+    }
+  ],
+  "meta": { "limit": 50, "nextCursor": null }
+}

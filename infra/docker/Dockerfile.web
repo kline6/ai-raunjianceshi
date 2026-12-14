@@ -1,0 +1,22 @@
+# syntax=docker/dockerfile:1.7
+
+FROM node:22-bookworm-slim AS builder
+WORKDIR /app
+# pnpm 11 matches the committed lockfile (overrides live in pnpm-workspace.yaml,
+# which pnpm 9 does not read — frozen install fails with LOCKFILE_CONFIG_MISMATCH).
+RUN corepack enable && corepack prepare pnpm@11 --activate
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json* ./
+COPY apps/web/package.json apps/web/
+COPY docs-site/package.json docs-site/
+RUN pnpm install --frozen-lockfile --filter @kline/web...
+COPY apps/web/ apps/web/
+ARG VITE_API_URL=http://localhost:4000
+ENV VITE_API_URL=$VITE_API_URL
+RUN pnpm --filter @kline/web build
+
+FROM nginx:1.27-alpine AS runtime
+COPY infra/docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/apps/web/dist/ /usr/share/nginx/html/
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD wget -qO- http://localhost/healthz || exit 1

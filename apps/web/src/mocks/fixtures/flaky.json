@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "caseId": "case_01", "publicId": "TC-101", "flakeRate": 0.18, "sampleSize": 28 },
+    { "caseId": "case_02", "publicId": "TC-204", "flakeRate": 0.12, "sampleSize": 31 },
+    { "caseId": "case_03", "publicId": "TC-318", "flakeRate": 0.09, "sampleSize": 22 }
+  ]
+}
