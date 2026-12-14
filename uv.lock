@@ -4,7 +4,6 @@ requires-python = "==3.12.*"
 
 [manifest]
 members = [
-    "kline-divine-lifecycle",
     "divine-agent",
     "divine-api",
     "divine-core",
@@ -13,6 +12,7 @@ members = [
     "divine-monorepo",
     "divine-runner",
     "divine-shared",
+    "kline-divine-lifecycle",
 ]
 
 [[package]]
@@ -562,6 +562,347 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/fc/f8/98eea607f65de6527f8a2e8885fc8015d3e6f5775df186e443e0964a11c3/distro-1.9.0.tar.gz", hash = "sha256:2fa77c6fd8940f116ee1d6b94a2f90b13b5ea8d019b98bc8bafdcabcdd9bdbed", size = 60722, upload-time = "2023-12-24T09:54:32.31Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl", hash = "sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2", size = 20277, upload-time = "2023-12-24T09:54:30.421Z" },
+]
+
+[[package]]
+name = "divine-agent"
+version = "0.1.0"
+source = { editable = "packages/agent" }
+dependencies = [
+    { name = "divine-shared" },
+    { name = "faker" },
+    { name = "httpx" },
+    { name = "jsonschema" },
+    { name = "openapi-pydantic" },
+    { name = "pyyaml" },
+]
+
+[package.optional-dependencies]
+cloud = [
+    { name = "langgraph" },
+    { name = "litellm" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "divine-shared", editable = "packages/shared" },
+    { name = "faker", specifier = ">=40.36.0" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "jsonschema", specifier = ">=4.21" },
+    { name = "langgraph", marker = "extra == 'cloud'", specifier = ">=0.2.40" },
+    { name = "litellm", marker = "extra == 'cloud'", specifier = ">=1.95.0" },
+    { name = "openapi-pydantic", specifier = ">=0.4.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
+provides-extras = ["cloud"]
+
+[[package]]
+name = "divine-api"
+version = "0.1.0"
+source = { editable = "apps/api" }
+dependencies = [
+    { name = "aioboto3" },
+    { name = "anyio" },
+    { name = "arq" },
+    { name = "divine-agent" },
+    { name = "divine-core" },
+    { name = "divine-db" },
+    { name = "divine-mcp" },
+    { name = "divine-shared" },
+    { name = "fastapi" },
+    { name = "fastapi-users", extra = ["oauth", "sqlalchemy"] },
+    { name = "fpdf2" },
+    { name = "httpx-oauth" },
+    { name = "opentelemetry-distro" },
+    { name = "opentelemetry-exporter-otlp-proto-http" },
+    { name = "opentelemetry-instrumentation-asyncpg" },
+    { name = "opentelemetry-instrumentation-fastapi" },
+    { name = "opentelemetry-instrumentation-httpx" },
+    { name = "opentelemetry-instrumentation-sqlalchemy" },
+    { name = "opentelemetry-sdk" },
+    { name = "pillow" },
+    { name = "prometheus-fastapi-instrumentator" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "slowapi" },
+    { name = "structlog" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aioboto3", specifier = ">=12.4" },
+    { name = "anyio", specifier = ">=4" },
+    { name = "arq", specifier = ">=0.26" },
+    { name = "divine-agent", editable = "packages/agent" },
+    { name = "divine-core", editable = "packages/core" },
+    { name = "divine-db", editable = "packages/db" },
+    { name = "divine-mcp", editable = "packages/mcp" },
+    { name = "divine-shared", editable = "packages/shared" },
+    { name = "fastapi", specifier = ">=0.141.1" },
+    { name = "fastapi-users", extras = ["sqlalchemy", "oauth"], specifier = ">=15.0.5" },
+    { name = "fpdf2", specifier = ">=2.8.5" },
+    { name = "httpx-oauth", specifier = ">=0.16.0" },
+    { name = "opentelemetry-distro", specifier = ">=0.64b0" },
+    { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.29.0" },
+    { name = "opentelemetry-instrumentation-asyncpg", specifier = ">=0.50b0" },
+    { name = "opentelemetry-instrumentation-fastapi", specifier = ">=0.50b0" },
+    { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.50b0" },
+    { name = "opentelemetry-instrumentation-sqlalchemy", specifier = ">=0.50b0" },
+    { name = "opentelemetry-sdk", specifier = ">=1.29.0" },
+    { name = "pillow", specifier = ">=11" },
+    { name = "prometheus-fastapi-instrumentator", specifier = ">=8.1.0" },
+    { name = "pydantic", specifier = ">=2.9.0" },
+    { name = "pydantic-settings", specifier = ">=2.6.0" },
+    { name = "slowapi", specifier = ">=0.1.9" },
+    { name = "structlog", specifier = ">=26.1.0" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.52.3" },
+]
+
+[[package]]
+name = "divine-core"
+version = "0.1.0"
+source = { editable = "packages/core" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "sqlalchemy" },
+]
+
+[package.optional-dependencies]
+embeddings = [
+    { name = "fastembed" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cryptography", specifier = ">=50.0.0" },
+    { name = "fastembed", marker = "extra == 'embeddings'", specifier = ">=0.3.0" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pydantic", specifier = ">=2.9.0" },
+    { name = "sqlalchemy", specifier = ">=2.0.51" },
+]
+provides-extras = ["embeddings"]
+
+[[package]]
+name = "divine-db"
+version = "0.5.0"
+source = { editable = "packages/db" }
+dependencies = [
+    { name = "aiosqlite" },
+    { name = "alembic" },
+    { name = "asyncpg" },
+    { name = "cuid2" },
+    { name = "divine-core" },
+    { name = "divine-shared" },
+    { name = "fastapi-users", extra = ["sqlalchemy"] },
+    { name = "fastapi-users-db-sqlalchemy" },
+    { name = "pgvector" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "testcontainers" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aiosqlite", specifier = ">=0.22.1" },
+    { name = "alembic", specifier = ">=1.19.0" },
+    { name = "asyncpg", specifier = ">=0.30.0" },
+    { name = "cuid2", specifier = ">=2.0.1" },
+    { name = "divine-core", editable = "packages/core" },
+    { name = "divine-shared", editable = "packages/shared" },
+    { name = "fastapi-users", extras = ["sqlalchemy"], specifier = ">=15.0.5" },
+    { name = "fastapi-users-db-sqlalchemy", specifier = ">=7.0.0" },
+    { name = "pgvector", specifier = ">=0.5.0" },
+    { name = "pydantic", specifier = ">=2.9.0" },
+    { name = "pydantic-settings", specifier = ">=2.6.0" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.52" },
+    { name = "testcontainers", extras = ["postgres"], marker = "extra == 'test'", specifier = ">=4.8.0" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "divine-mcp"
+version = "0.4.0"
+source = { editable = "packages/mcp" }
+dependencies = [
+    { name = "anyio" },
+    { name = "divine-core" },
+    { name = "divine-db" },
+    { name = "divine-shared" },
+    { name = "httpx" },
+    { name = "jsonpath-ng" },
+    { name = "mcp" },
+    { name = "opentelemetry-api" },
+    { name = "opentelemetry-sdk" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "psycopg-pool" },
+    { name = "pydantic" },
+    { name = "pypdf" },
+    { name = "redis", extra = ["hiredis"] },
+    { name = "structlog" },
+    { name = "websockets" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-mock" },
+    { name = "respx" },
+    { name = "testcontainers", extra = ["minio", "redis"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anyio", specifier = ">=4.14.2" },
+    { name = "divine-core", editable = "packages/core" },
+    { name = "divine-db", editable = "packages/db" },
+    { name = "divine-shared", editable = "packages/shared" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "jsonpath-ng", specifier = ">=1.6" },
+    { name = "mcp", specifier = ">=2.0.0" },
+    { name = "opentelemetry-api", specifier = ">=1.25" },
+    { name = "opentelemetry-sdk", specifier = ">=1.44.0" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4" },
+    { name = "psycopg-pool", specifier = ">=3.2" },
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pypdf", specifier = ">=6.1" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=9.1.1" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=1.4.0" },
+    { name = "pytest-mock", marker = "extra == 'test'", specifier = ">=3.14" },
+    { name = "redis", extras = ["hiredis"], specifier = ">=5.0" },
+    { name = "respx", marker = "extra == 'test'", specifier = ">=0.21" },
+    { name = "structlog", specifier = ">=26.1.0" },
+    { name = "testcontainers", extras = ["postgres", "redis", "minio"], marker = "extra == 'test'", specifier = ">=4.5" },
+    { name = "websockets", specifier = ">=17.0.1" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "divine-monorepo"
+version = "0.4.0"
+source = { virtual = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "aiosqlite" },
+    { name = "asgi-lifespan" },
+    { name = "divine-agent", extra = ["cloud"] },
+    { name = "fakeredis" },
+    { name = "httpx" },
+    { name = "httpx-ws" },
+    { name = "kline-divine-lifecycle", extra = ["frontend"] },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+    { name = "respx" },
+    { name = "ruff" },
+    { name = "types-pyyaml" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "aiosqlite", specifier = ">=0.20.0" },
+    { name = "asgi-lifespan", specifier = ">=2.1.0" },
+    { name = "divine-agent", extras = ["cloud"], editable = "packages/agent" },
+    { name = "fakeredis", specifier = ">=2.26.0" },
+    { name = "httpx", specifier = ">=0.27.0" },
+    { name = "httpx-ws", specifier = ">=0.7.0" },
+    { name = "kline-divine-lifecycle", extras = ["frontend"], editable = "packages/lifecycle" },
+    { name = "mypy", specifier = ">=1.13.0" },
+    { name = "pre-commit", specifier = ">=4.0.0" },
+    { name = "pytest", specifier = ">=8.3.0" },
+    { name = "pytest-asyncio", specifier = ">=0.24.0" },
+    { name = "pytest-cov", specifier = ">=5.0.0" },
+    { name = "respx", specifier = ">=0.21.0" },
+    { name = "ruff", specifier = ">=0.7.0" },
+    { name = "types-pyyaml", specifier = ">=6.0" },
+]
+
+[[package]]
+name = "divine-runner"
+version = "0.4.0"
+source = { editable = "apps/runner" }
+dependencies = [
+    { name = "aioboto3" },
+    { name = "arq" },
+    { name = "divine-agent" },
+    { name = "divine-api" },
+    { name = "divine-core" },
+    { name = "divine-db" },
+    { name = "divine-mcp" },
+    { name = "divine-shared" },
+    { name = "opentelemetry-api" },
+    { name = "opentelemetry-exporter-otlp-proto-http" },
+    { name = "opentelemetry-sdk" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "redis", extra = ["hiredis"] },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "structlog" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "aiosqlite" },
+    { name = "fakeredis" },
+    { name = "moto", extra = ["s3"] },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-mock" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aioboto3", specifier = ">=12.4" },
+    { name = "aiosqlite", marker = "extra == 'test'", specifier = ">=0.20" },
+    { name = "arq", specifier = ">=0.26" },
+    { name = "divine-agent", editable = "packages/agent" },
+    { name = "divine-api", editable = "apps/api" },
+    { name = "divine-core", editable = "packages/core" },
+    { name = "divine-db", editable = "packages/db" },
+    { name = "divine-mcp", editable = "packages/mcp" },
+    { name = "divine-shared", editable = "packages/shared" },
+    { name = "fakeredis", marker = "extra == 'test'", specifier = ">=2.37.0" },
+    { name = "moto", extras = ["s3"], marker = "extra == 'test'", specifier = ">=5.2.2" },
+    { name = "opentelemetry-api", specifier = ">=1.25" },
+    { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.25" },
+    { name = "opentelemetry-sdk", specifier = ">=1.44.0" },
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pydantic-settings", specifier = ">=2.4" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.2" },
+    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
+    { name = "pytest-mock", marker = "extra == 'test'", specifier = ">=3.14" },
+    { name = "redis", extras = ["hiredis"], specifier = ">=5.0" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.52" },
+    { name = "structlog", specifier = ">=26.1.0" },
+]
+provides-extras = ["test"]
+
+[[package]]
+name = "divine-shared"
+version = "0.1.0"
+source = { editable = "packages/shared" }
+dependencies = [
+    { name = "divine-core" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "divine-core", editable = "packages/core" },
+    { name = "pydantic", specifier = ">=2.9.0" },
 ]
 
 [[package]]
@@ -1149,6 +1490,20 @@ sdist = { url = "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa
 wheels = [
     { url = "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl", hash = "sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe", size = 18437, upload-time = "2025-09-08T01:34:57.871Z" },
 ]
+
+[[package]]
+name = "kline-divine-lifecycle"
+version = "0.16.0"
+source = { editable = "packages/lifecycle" }
+
+[package.optional-dependencies]
+frontend = [
+    { name = "playwright" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "playwright", marker = "extra == 'frontend'", specifier = ">=1.62.0" }]
+provides-extras = ["frontend"]
 
 [[package]]
 name = "langchain-core"
@@ -2295,11 +2650,11 @@ crypto = [
 
 [[package]]
 name = "pypdf"
-version = "6.21.4"
+version = "7.3.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/1e/e1/ec8f4d155c997c45917153a5521e60d6ee6389d68abdcbc8e44e564caffc/pypdf-6.21.4.tar.gz", hash = "sha256:c8817e3f888d47a087872ded69812c1ef30cacb871d6e053e0c00bbaf0bc2163", size = 7109255, upload-time = "2026-10-28T17:00:54.81Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/d0/f3a47dbd3f5b0cb678f4b58f0ee38e44eb168b0a9f0e1b462fa946be5a43/pypdf-7.3.1.tar.gz", hash = "sha256:b4ff1c72c540a8491e7bab197e34eb4f21db5d92e4c962a66b1cf4abf336e234", size = 7289174, upload-time = "2026-12-08T10:34:01.965Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/4b/77e8ad4ac42c9d93600f40541a50e9feb3a61d2bbee2d76f659346072051/pypdf-6.21.4-py3-none-any.whl", hash = "sha256:33e4fb41ca352810eb4e9838aa0d82d6888a5f8bf682f43e99cce5faa666255c", size = 410430, upload-time = "2026-10-28T17:00:53.146Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/27/855f823c6d03844599493065fe6128070150f623bd009eb1cb6c5aa9f7b3/pypdf-7.3.1-py3-none-any.whl", hash = "sha256:2068a8b29c28e498eb1c1fe531c53ef8f9be323252cb42fb9b3d1d3190ea91c3", size = 437077, upload-time = "2026-12-08T10:34:00.251Z" },
 ]
 
 [[package]]
@@ -2715,361 +3070,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/5e/89/b4a0bcfdf4f71a3dea31379f095929613d7e4528a0996bca6aa964cd0dca/structlog-26.1.0.tar.gz", hash = "sha256:f63a716cbd1b1291cf7661de7794b455acfa4c43c5bcf1630e6ad5ddc1adb3b7", size = 1459881, upload-time = "2026-06-06T07:33:39.348Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/18/489c97b834dfff9cf2fc2507cede4bcd4b11e67f84bc462acd1992496f86/structlog-26.1.0-py3-none-any.whl", hash = "sha256:e081a26d6c373e6d201eca24eede26d8ffab07f88f477822e679183428d3d91e", size = 73764, upload-time = "2026-06-06T07:33:38.046Z" },
-]
-
-[[package]]
-name = "kline-divine-lifecycle"
-version = "0.16.0"
-source = { editable = "packages/lifecycle" }
-
-[package.optional-dependencies]
-frontend = [
-    { name = "playwright" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "playwright", marker = "extra == 'frontend'", specifier = ">=1.62.0" }]
-provides-extras = ["frontend"]
-
-[[package]]
-name = "divine-agent"
-version = "0.1.0"
-source = { editable = "packages/agent" }
-dependencies = [
-    { name = "faker" },
-    { name = "httpx" },
-    { name = "jsonschema" },
-    { name = "openapi-pydantic" },
-    { name = "pyyaml" },
-    { name = "divine-shared" },
-]
-
-[package.optional-dependencies]
-cloud = [
-    { name = "langgraph" },
-    { name = "litellm" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "faker", specifier = ">=40.36.0" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "jsonschema", specifier = ">=4.21" },
-    { name = "langgraph", marker = "extra == 'cloud'", specifier = ">=0.2.40" },
-    { name = "litellm", marker = "extra == 'cloud'", specifier = ">=1.95.0" },
-    { name = "openapi-pydantic", specifier = ">=0.4.0" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "divine-shared", editable = "packages/shared" },
-]
-provides-extras = ["cloud"]
-
-[[package]]
-name = "divine-api"
-version = "0.1.0"
-source = { editable = "apps/api" }
-dependencies = [
-    { name = "aioboto3" },
-    { name = "anyio" },
-    { name = "arq" },
-    { name = "fastapi" },
-    { name = "fastapi-users", extra = ["oauth", "sqlalchemy"] },
-    { name = "fpdf2" },
-    { name = "httpx-oauth" },
-    { name = "opentelemetry-distro" },
-    { name = "opentelemetry-exporter-otlp-proto-http" },
-    { name = "opentelemetry-instrumentation-asyncpg" },
-    { name = "opentelemetry-instrumentation-fastapi" },
-    { name = "opentelemetry-instrumentation-httpx" },
-    { name = "opentelemetry-instrumentation-sqlalchemy" },
-    { name = "opentelemetry-sdk" },
-    { name = "pillow" },
-    { name = "prometheus-fastapi-instrumentator" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "slowapi" },
-    { name = "structlog" },
-    { name = "divine-agent" },
-    { name = "divine-core" },
-    { name = "divine-db" },
-    { name = "divine-mcp" },
-    { name = "divine-shared" },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aioboto3", specifier = ">=12.4" },
-    { name = "anyio", specifier = ">=4" },
-    { name = "arq", specifier = ">=0.26" },
-    { name = "fastapi", specifier = ">=0.141.1" },
-    { name = "fastapi-users", extras = ["sqlalchemy", "oauth"], specifier = ">=15.0.5" },
-    { name = "fpdf2", specifier = ">=2.8.5" },
-    { name = "httpx-oauth", specifier = ">=0.16.0" },
-    { name = "opentelemetry-distro", specifier = ">=0.64b0" },
-    { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.29.0" },
-    { name = "opentelemetry-instrumentation-asyncpg", specifier = ">=0.50b0" },
-    { name = "opentelemetry-instrumentation-fastapi", specifier = ">=0.50b0" },
-    { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.50b0" },
-    { name = "opentelemetry-instrumentation-sqlalchemy", specifier = ">=0.50b0" },
-    { name = "opentelemetry-sdk", specifier = ">=1.29.0" },
-    { name = "pillow", specifier = ">=11" },
-    { name = "prometheus-fastapi-instrumentator", specifier = ">=8.1.0" },
-    { name = "pydantic", specifier = ">=2.9.0" },
-    { name = "pydantic-settings", specifier = ">=2.6.0" },
-    { name = "slowapi", specifier = ">=0.1.9" },
-    { name = "structlog", specifier = ">=26.1.0" },
-    { name = "divine-agent", editable = "packages/agent" },
-    { name = "divine-core", editable = "packages/core" },
-    { name = "divine-db", editable = "packages/db" },
-    { name = "divine-mcp", editable = "packages/mcp" },
-    { name = "divine-shared", editable = "packages/shared" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.52.3" },
-]
-
-[[package]]
-name = "divine-core"
-version = "0.1.0"
-source = { editable = "packages/core" }
-dependencies = [
-    { name = "cryptography" },
-    { name = "httpx" },
-    { name = "pydantic" },
-    { name = "sqlalchemy" },
-]
-
-[package.optional-dependencies]
-embeddings = [
-    { name = "fastembed" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cryptography", specifier = ">=50.0.0" },
-    { name = "fastembed", marker = "extra == 'embeddings'", specifier = ">=0.3.0" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pydantic", specifier = ">=2.9.0" },
-    { name = "sqlalchemy", specifier = ">=2.0.51" },
-]
-provides-extras = ["embeddings"]
-
-[[package]]
-name = "divine-db"
-version = "0.5.0"
-source = { editable = "packages/db" }
-dependencies = [
-    { name = "aiosqlite" },
-    { name = "alembic" },
-    { name = "asyncpg" },
-    { name = "cuid2" },
-    { name = "fastapi-users", extra = ["sqlalchemy"] },
-    { name = "fastapi-users-db-sqlalchemy" },
-    { name = "pgvector" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "divine-core" },
-    { name = "divine-shared" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "testcontainers" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aiosqlite", specifier = ">=0.22.1" },
-    { name = "alembic", specifier = ">=1.19.0" },
-    { name = "asyncpg", specifier = ">=0.30.0" },
-    { name = "cuid2", specifier = ">=2.0.1" },
-    { name = "fastapi-users", extras = ["sqlalchemy"], specifier = ">=15.0.5" },
-    { name = "fastapi-users-db-sqlalchemy", specifier = ">=7.0.0" },
-    { name = "pgvector", specifier = ">=0.5.0" },
-    { name = "pydantic", specifier = ">=2.9.0" },
-    { name = "pydantic-settings", specifier = ">=2.6.0" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.52" },
-    { name = "divine-core", editable = "packages/core" },
-    { name = "divine-shared", editable = "packages/shared" },
-    { name = "testcontainers", extras = ["postgres"], marker = "extra == 'test'", specifier = ">=4.8.0" },
-]
-provides-extras = ["test"]
-
-[[package]]
-name = "divine-mcp"
-version = "0.4.0"
-source = { editable = "packages/mcp" }
-dependencies = [
-    { name = "anyio" },
-    { name = "httpx" },
-    { name = "jsonpath-ng" },
-    { name = "mcp" },
-    { name = "opentelemetry-api" },
-    { name = "opentelemetry-sdk" },
-    { name = "psycopg", extra = ["binary"] },
-    { name = "psycopg-pool" },
-    { name = "pydantic" },
-    { name = "pypdf" },
-    { name = "redis", extra = ["hiredis"] },
-    { name = "structlog" },
-    { name = "divine-core" },
-    { name = "divine-db" },
-    { name = "divine-shared" },
-    { name = "websockets" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-mock" },
-    { name = "respx" },
-    { name = "testcontainers", extra = ["minio", "redis"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "anyio", specifier = ">=4.14.2" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "jsonpath-ng", specifier = ">=1.6" },
-    { name = "mcp", specifier = ">=2.0.0" },
-    { name = "opentelemetry-api", specifier = ">=1.25" },
-    { name = "opentelemetry-sdk", specifier = ">=1.44.0" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4" },
-    { name = "psycopg-pool", specifier = ">=3.2" },
-    { name = "pydantic", specifier = ">=2.7" },
-    { name = "pypdf", specifier = ">=6.1" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=9.1.1" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=1.4.0" },
-    { name = "pytest-mock", marker = "extra == 'test'", specifier = ">=3.14" },
-    { name = "redis", extras = ["hiredis"], specifier = ">=5.0" },
-    { name = "respx", marker = "extra == 'test'", specifier = ">=0.21" },
-    { name = "structlog", specifier = ">=26.1.0" },
-    { name = "divine-core", editable = "packages/core" },
-    { name = "divine-db", editable = "packages/db" },
-    { name = "divine-shared", editable = "packages/shared" },
-    { name = "testcontainers", extras = ["postgres", "redis", "minio"], marker = "extra == 'test'", specifier = ">=4.5" },
-    { name = "websockets", specifier = ">=17.0.1" },
-]
-provides-extras = ["test"]
-
-[[package]]
-name = "divine-monorepo"
-version = "0.4.0"
-source = { virtual = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "aiosqlite" },
-    { name = "asgi-lifespan" },
-    { name = "fakeredis" },
-    { name = "httpx" },
-    { name = "httpx-ws" },
-    { name = "mypy" },
-    { name = "pre-commit" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-cov" },
-    { name = "respx" },
-    { name = "ruff" },
-    { name = "kline-divine-lifecycle", extra = ["frontend"] },
-    { name = "divine-agent", extra = ["cloud"] },
-    { name = "types-pyyaml" },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "aiosqlite", specifier = ">=0.20.0" },
-    { name = "asgi-lifespan", specifier = ">=2.1.0" },
-    { name = "fakeredis", specifier = ">=2.26.0" },
-    { name = "httpx", specifier = ">=0.27.0" },
-    { name = "httpx-ws", specifier = ">=0.7.0" },
-    { name = "mypy", specifier = ">=1.13.0" },
-    { name = "pre-commit", specifier = ">=4.0.0" },
-    { name = "pytest", specifier = ">=8.3.0" },
-    { name = "pytest-asyncio", specifier = ">=0.24.0" },
-    { name = "pytest-cov", specifier = ">=5.0.0" },
-    { name = "respx", specifier = ">=0.21.0" },
-    { name = "ruff", specifier = ">=0.7.0" },
-    { name = "kline-divine-lifecycle", extras = ["frontend"], editable = "packages/lifecycle" },
-    { name = "divine-agent", extras = ["cloud"], editable = "packages/agent" },
-    { name = "types-pyyaml", specifier = ">=6.0" },
-]
-
-[[package]]
-name = "divine-runner"
-version = "0.4.0"
-source = { editable = "apps/runner" }
-dependencies = [
-    { name = "aioboto3" },
-    { name = "arq" },
-    { name = "opentelemetry-api" },
-    { name = "opentelemetry-exporter-otlp-proto-http" },
-    { name = "opentelemetry-sdk" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "redis", extra = ["hiredis"] },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "structlog" },
-    { name = "divine-agent" },
-    { name = "divine-api" },
-    { name = "divine-core" },
-    { name = "divine-db" },
-    { name = "divine-mcp" },
-    { name = "divine-shared" },
-]
-
-[package.optional-dependencies]
-test = [
-    { name = "aiosqlite" },
-    { name = "fakeredis" },
-    { name = "moto", extra = ["s3"] },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-mock" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aioboto3", specifier = ">=12.4" },
-    { name = "aiosqlite", marker = "extra == 'test'", specifier = ">=0.20" },
-    { name = "arq", specifier = ">=0.26" },
-    { name = "fakeredis", marker = "extra == 'test'", specifier = ">=2.37.0" },
-    { name = "moto", extras = ["s3"], marker = "extra == 'test'", specifier = ">=5.2.2" },
-    { name = "opentelemetry-api", specifier = ">=1.25" },
-    { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.25" },
-    { name = "opentelemetry-sdk", specifier = ">=1.44.0" },
-    { name = "pydantic", specifier = ">=2.7" },
-    { name = "pydantic-settings", specifier = ">=2.4" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.2" },
-    { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=0.23" },
-    { name = "pytest-mock", marker = "extra == 'test'", specifier = ">=3.14" },
-    { name = "redis", extras = ["hiredis"], specifier = ">=5.0" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.52" },
-    { name = "structlog", specifier = ">=26.1.0" },
-    { name = "divine-agent", editable = "packages/agent" },
-    { name = "divine-api", editable = "apps/api" },
-    { name = "divine-core", editable = "packages/core" },
-    { name = "divine-db", editable = "packages/db" },
-    { name = "divine-mcp", editable = "packages/mcp" },
-    { name = "divine-shared", editable = "packages/shared" },
-]
-provides-extras = ["test"]
-
-[[package]]
-name = "divine-shared"
-version = "0.1.0"
-source = { editable = "packages/shared" }
-dependencies = [
-    { name = "pydantic" },
-    { name = "divine-core" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "pydantic", specifier = ">=2.9.0" },
-    { name = "divine-core", editable = "packages/core" },
 ]
 
 [[package]]
